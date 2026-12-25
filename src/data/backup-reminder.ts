@@ -9,7 +9,7 @@ export const AFTER_BACKUP = 28;
 export const AFTER_LATER = 14;
 
 export const shouldRemind = (data: Data, now: number): boolean =>
-  data.history.length >= ENOUGH_WORKOUTS && now >= data.remindAt;
+  data.reminders && data.history.length >= ENOUGH_WORKOUTS && now >= data.remindAt;
 
 export function remindIn(data: Data, days: number, now: number): void {
   data.remindAt = now + days * DAY;

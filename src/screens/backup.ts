@@ -1,7 +1,7 @@
 import type { App } from '../app';
 import { AFTER_BACKUP, AFTER_LATER, remindIn, shouldRemind } from '../data/backup-reminder';
 import { write } from '../data/format';
-import { card, choices, h, plain, solid, text, toast } from '../ui/dom';
+import { card, choices, h, link, plain, solid, text, toast } from '../ui/dom';
 
 /** Lets the user keep a file with everything in it. */
 export async function saveBackup(app: App): Promise<void> {
@@ -30,5 +30,11 @@ export function backupReminder(app: App): HTMLElement | null {
       plain('Later', () => remindAgain(app, AFTER_LATER)),
       solid('Save backup', () => void saveBackup(app)),
     ),
+    link("Don't remind me again", () => {
+      app.data.reminders = false;
+      app.save();
+      app.refresh();
+      toast('You can turn reminders on again in Settings.');
+    }),
   );
 }

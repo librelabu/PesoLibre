@@ -141,12 +141,18 @@ export class SettingsScreen extends Screen {
   // ---- Backup ----
 
   private backup(): HTMLElement {
+    const { reminders } = this.data;
     return card(
       h('h3', {}, 'Backup'),
       text('Keep a copy of your exercises, history and PRs, or bring one in from another phone.', 'note'),
       choices(
         plain('Save backup', () => void saveBackup(this.app)),
         plain('Import backup', () => void this.importBackup()),
+      ),
+      text('Remind me to save one', 'note above'),
+      choices(
+        pill('Every few weeks', reminders, () => this.set({ reminders: true })),
+        pill('Never', !reminders, () => this.set({ reminders: false })),
       ),
       this.app.file.canUndoReplace() && link('Undo last import', () => this.confirmUndo()),
     );

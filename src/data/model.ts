@@ -82,6 +82,8 @@ export interface Data {
   compact: boolean;
   /** Start a rest when a set is ticked. */
   autoRest: boolean;
+  /** Remind the user to save a backup now and then. */
+  reminders: boolean;
   /** When to remind the user to save a backup. */
   remindAt: number;
   /** When the first set of the current workout was ticked, or 0. */

@@ -21,6 +21,7 @@ export function newData(): Data {
     icon: 'green',
     compact: false,
     autoRest: true,
+    reminders: true,
     remindAt: 0,
     startedAt: 0,
     nextId: 1,

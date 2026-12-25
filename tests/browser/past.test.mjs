@@ -121,3 +121,25 @@ test('a backup is asked for after three workouts, and then not for weeks', async
   assert.equal(await title.count(), 0);
   assert.deepEqual(phone.errors, []);
 });
+
+test('backup reminders can be turned off and on', async (t) => {
+  const phone = await open(t);
+  const title = phone.page.getByText('Save a backup?');
+  for (const day of [1, 2, 3]) {
+    await phone.pick(day);
+    await phone.tapIn(1, /^Set 1, /);
+    await phone.log(day);
+  }
+  await phone.tap("Don't remind me again");
+  await phone.toast('You can turn reminders on again in Settings.');
+  await phone.page.reload();
+  await phone.sees('Pick your day');
+  assert.equal(await title.count(), 0);
+  await phone.tap('Settings');
+  assert.equal(await phone.button('Never').getAttribute('aria-pressed'), 'true');
+  await phone.tap('Every few weeks', 'Today');
+  await title.waitFor();
+  await phone.tap('Settings', 'Never', 'Today');
+  assert.equal(await title.count(), 0);
+  assert.deepEqual(phone.errors, []);
+});
