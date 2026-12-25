@@ -1,6 +1,6 @@
 import type { Day, Exercise } from '../data/model';
 import { currentDay, duplicateDay, findDay, label, toggleDay } from '../data/routine';
-import { card, choices, deleteButton, h, heading, icon, nameField, plain, solid, text, toast } from '../ui/dom';
+import { card, checkRow, choices, deleteButton, h, heading, link, nameField, plain, solid, text, toast } from '../ui/dom';
 import { confirmDeleteDay } from './delete-day';
 import { Screen } from './screen';
 
@@ -43,8 +43,8 @@ export class DayScreen extends Screen {
           ...exercises.map((e) => this.choice(e, day)),
           exercises.length === 0 && text('Nothing to choose from yet.', 'sub'),
         ),
-        this.data.exercises.some((e) => e.every) &&
-          text('Your every-session exercises are always included.', 'note below'),
+        text('Your every day exercises are always included.', 'note below'),
+        link('Edit every day exercises', () => this.app.openEveryDay()),
         choices(
           plain('Duplicate', () => this.duplicate(day)),
           deleteButton('Delete day', () => confirmDeleteDay(this.app, day)),
@@ -54,17 +54,10 @@ export class DayScreen extends Screen {
   }
 
   private choice(e: Exercise, day: Day): HTMLElement {
-    const on = e.days.includes(day.id);
-    const toggle = (): void => {
+    return checkRow(label(this.data, e), e.days.includes(day.id), () => {
       toggleDay(e, day.id);
       this.changed();
-    };
-    return h(
-      'button',
-      { class: 'open-row check', type: 'button', role: 'checkbox', 'aria-checked': String(on), onclick: toggle },
-      h('span', {}, label(this.data, e)),
-      h('span', { class: 'box' }, icon('check')),
-    );
+    });
   }
 
   private duplicate(day: Day): void {

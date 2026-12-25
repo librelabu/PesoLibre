@@ -1,6 +1,6 @@
 import type { Day } from '../data/model';
 import { addDay, anyDone, dayName, group, lastSession, moveDay, nextDay } from '../data/routine';
-import { deleteIcon, h, heading, icon, iconButton, link, text } from '../ui/dom';
+import { deleteIcon, h, heading, icon, iconButton, link, openRow, text } from '../ui/dom';
 import { draggable } from '../ui/drag';
 import { ago } from '../ui/words';
 import { confirmDeleteDay } from './delete-day';
@@ -33,7 +33,6 @@ export class PickerScreen extends Screen {
   draw(): Node[] {
     const title = this.editing ? 'Edit your days' : 'Pick your day';
     const cards = this.data.days.map((d) => this.dayCard(d));
-    const every = this.data.exercises.filter((e) => e.every).map((e) => e.name);
     const list = this.drawList(
       text(this.hint(), 'hint'),
       ...cards,
@@ -42,8 +41,8 @@ export class PickerScreen extends Screen {
         this.app.save();
         this.app.openDay(day);
       }),
-      every.length > 0 && heading('Every session'),
-      every.length > 0 && text(`${every.join(', ')}.`, 'small'),
+      heading('Every day'),
+      this.everyDayCard(),
     );
     draggable(list, cards, {
       feel: (picked) => this.app.platform.feel(picked),
@@ -67,7 +66,7 @@ export class PickerScreen extends Screen {
   private dayCard(day: Day): HTMLElement {
     const status = this.status(day);
     const names = group(this.data, day.id, false).map((e) => e.name);
-    if (names.length === 0) names.push('Every-session exercises only');
+    if (names.length === 0) names.push('Every day exercises only');
     const at = this.data.days.indexOf(day);
     return h(
       'div',
@@ -91,6 +90,21 @@ export class PickerScreen extends Screen {
             deleteIcon(`Delete ${day.name}`, () => confirmDeleteDay(this.app, day)),
           ]
         : [icon('forward')]),
+    );
+  }
+
+  private everyDayCard(): HTMLElement {
+    const names = this.data.exercises.filter((e) => e.every).map((e) => e.name);
+    const shown = names.length > 0 ? `${names.join(', ')}.` : 'No exercises that you do every day.';
+    return h(
+      'div',
+      { class: 'card rows' },
+      openRow(
+        `Edit every day exercises. ${shown}`,
+        () => this.app.openEveryDay(),
+        h('span', { class: 'name small' }, shown),
+        h('span', { class: 'tag' }, 'Edit'),
+      ),
     );
   }
 

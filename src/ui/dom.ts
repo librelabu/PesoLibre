@@ -98,6 +98,15 @@ export function openRow(says: string, action: Action, ...children: Child[]): HTM
   return h('button', { class: 'open-row', type: 'button', onclick: action, 'aria-label': says }, ...children);
 }
 
+/** A row in a card that can be ticked. */
+export const checkRow = (label: string, on: boolean, toggle: Action): HTMLElement =>
+  h(
+    'button',
+    { class: 'open-row check', type: 'button', role: 'checkbox', 'aria-checked': String(on), onclick: toggle },
+    h('span', {}, label),
+    h('span', { class: 'box' }, icon('check')),
+  );
+
 /** Something on the left and its value on the right. */
 export const resultRow = (left: string, right: string): HTMLElement =>
   h('div', { class: 'result' }, h('span', {}, left), h('span', { class: 'sub' }, right));

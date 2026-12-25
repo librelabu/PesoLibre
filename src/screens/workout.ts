@@ -46,12 +46,12 @@ export class WorkoutScreen extends Screen {
     this.progressBar = bar(0, 'top');
     this.logButton = solid(`Log ${day.name}`, () => this.confirmLog());
     this.logButton.classList.add('log');
-    const add = (): void => this.app.newExercise(day);
+    const add = (): Exercise => this.app.newExercise(day);
     const list = this.drawList();
     const empty = this.setsLeft().total === 0;
     list.append(
       ...this.firstSteps(empty),
-      ...this.section(list, 'Every session', true),
+      ...this.section(list, 'Every day', true),
       ...this.section(list, day.name, false),
       ...(empty ? [] : [this.logButton]),
       empty ? solid('Add exercise', add) : link('Add exercise', add),

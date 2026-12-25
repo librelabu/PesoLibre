@@ -1,11 +1,12 @@
 import { DataFile } from './data-file';
 import { UNKNOWN } from './data/model';
-import type { Data, Day } from './data/model';
+import type { Data, Day, Exercise } from './data/model';
 import type { Muscle } from './data/muscles';
 import { addExercise, anyDone, NEW_NAME } from './data/routine';
 import { usePounds } from './data/units';
 import type { Platform } from './platform/platform';
 import { DayScreen } from './screens/day';
+import { EveryDayScreen } from './screens/every-day';
 import { ExerciseScreen } from './screens/exercise';
 import { HistoryScreen } from './screens/history';
 import { MuscleScreen } from './screens/muscle';
@@ -27,6 +28,7 @@ export class App {
   readonly welcome = new WelcomeScreen(this);
   readonly picker = new PickerScreen(this);
   readonly day = new DayScreen(this);
+  readonly everyDay = new EveryDayScreen(this);
   readonly workout = new WorkoutScreen(this);
   readonly history = new HistoryScreen(this);
   readonly muscle = new MuscleScreen(this);
@@ -115,12 +117,14 @@ export class App {
     this.go(this.exercise);
   }
 
-  /** Adds an exercise to a day and opens it, to give it a name. */
-  newExercise(day: Day): void {
+  /** Adds an exercise to a day, or to every day, and opens it to give it a name. */
+  newExercise(day: Day | 'every'): Exercise {
     const e = addExercise(this.data, NEW_NAME, [UNKNOWN, UNKNOWN, UNKNOWN]);
-    e.days = [day.id];
+    if (day === 'every') e.every = true;
+    else e.days = [day.id];
     this.save();
     this.openExercise(e.id);
+    return e;
   }
 
   openMuscle(muscle: Muscle): void {
@@ -133,6 +137,11 @@ export class App {
     this.day.open(day.id, inWorkout ? this.workout : this.picker);
     this.picker.editing = !inWorkout;
     this.go(this.day);
+  }
+
+  openEveryDay(): void {
+    this.everyDay.open(this.screen);
+    this.go(this.everyDay);
   }
 
   startWorkout(day: Day): void {

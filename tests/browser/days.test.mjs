@@ -82,6 +82,33 @@ test('a new day can get a new exercise right away', async (t) => {
   assert.deepEqual(phone.errors, []);
 });
 
+test('every day exercises are chosen on one page', async (t) => {
+  const phone = await open(t);
+  const box = (name) => phone.page.getByRole('checkbox', { name });
+  const before = await phone.exercise(7);
+  await phone.tap(/^Edit every day exercises/);
+  assert.equal(await phone.page.getByRole('checkbox').first().getAttribute('aria-checked'), 'true');
+
+  // Ticking and unticking puts it back on the days it was on.
+  await box('Kickback').click();
+  assert.equal((await phone.exercise(7)).every, true);
+  await box('Kickback').click();
+  assert.deepEqual((await phone.exercise(7)).dayIds, before.dayIds);
+
+  // One that was done every day stays on each day.
+  await phone.page.getByRole('checkbox').first().click();
+  assert.deepEqual((await phone.exercise(1)).dayIds, [0, 1, 2]);
+
+  await phone.tap('Add new exercise');
+  await phone.page.getByLabel('Exercise name').fill('Plank');
+  await phone.page.keyboard.press('Enter');
+  await phone.tap('Back');
+  assert.equal(await box('Plank').getAttribute('aria-checked'), 'true');
+  await phone.tap('Back', /^Edit every day exercises.*Plank/);
+  await phone.sees('Every day exercises');
+  assert.deepEqual(phone.errors, []);
+});
+
 test('holding a day and dragging it moves it', async (t) => {
   const phone = await open(t);
   await drag(phone, phone.page.locator('.day').first(), 250);
