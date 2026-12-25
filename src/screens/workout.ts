@@ -18,7 +18,13 @@ const FORGOTTEN_MS = 8 * 60 * 60 * 1000;
 /** The workout in progress. */
 export class WorkoutScreen extends Screen {
   private readonly rest = new RestBar(this.app.platform.rest);
-  private readonly host: CardHost = cardHost(this.app, (card) => this.cardChanged(card));
+  private readonly host: CardHost = cardHost(
+    this.app,
+    (e, set) => this.setTicked(e, set),
+    (card) => this.cardChanged(card),
+  );
+  /** The set that started the rest. */
+  private restAfter: { e: Exercise; set: number } | null = null;
   private cards: ExerciseCard[] = [];
   private progressText = text('', 'progress');
   private progressBar = bar(0, 'top');
@@ -100,6 +106,27 @@ export class WorkoutScreen extends Screen {
     this.updateProgress();
   }
 
+  /** Starts a rest after a set, unless it was the last one. Unticking the same set stops it again. */
+  private setTicked(e: Exercise, set: number): void {
+    const { rest } = this.app.platform;
+    if (!e.done[set]) {
+      if (this.restAfter?.e === e && this.restAfter.set === set) this.stopRest();
+      return;
+    }
+    if (!this.data.autoRest) return;
+    const { done, total } = this.setsLeft();
+    if (done === total) return this.stopRest();
+    rest.start(rest.seconds * 1000);
+    this.restAfter = { e, set };
+    this.rest.update();
+  }
+
+  private stopRest(): void {
+    this.app.platform.rest.stop();
+    this.restAfter = null;
+    this.rest.update();
+  }
+
   // ---- Logging ----
 
   private setsLeft(): { done: number; total: number } {
@@ -141,6 +168,7 @@ export class WorkoutScreen extends Screen {
 
   private log(): void {
     const session = finish(this.data);
+    this.stopRest();
     this.app.save();
     this.host.active = null;
     this.app.picker.startAtTop();
@@ -150,12 +178,13 @@ export class WorkoutScreen extends Screen {
   }
 }
 
-function cardHost(app: App, cardChanged: (card: ExerciseCard) => void): CardHost {
+function cardHost(app: App, setTicked: CardHost['setTicked'], cardChanged: CardHost['cardChanged']): CardHost {
   return {
     get data(): Data {
       return app.data;
     },
     active: null,
+    setTicked,
     cardChanged,
     openExercise: (id) => app.openExercise(id),
   };

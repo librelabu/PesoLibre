@@ -130,7 +130,7 @@ test('a logged workout can be deleted from the history', async (t) => {
   await phone.pick(1);
   await phone.tapIn(Q, /^Set 1, /);
   await phone.log(1);
-  await phone.tap('History', 'Delete');
+  await phone.tap('History', 'Delete workout');
   await phone.confirm();
   await phone.sees('Workouts you log will show up here.');
   assert.equal((await phone.saved()).history.length, 0);

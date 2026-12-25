@@ -1,4 +1,5 @@
-import { read, write } from '../data/format';
+import { AFTER_BACKUP, remindIn } from '../data/backup-reminder';
+import { read } from '../data/format';
 import type { Data } from '../data/model';
 import { lastSession } from '../data/routine';
 import { ALERT } from '../platform/platform';
@@ -8,13 +9,14 @@ import { card, choices, deleteButton, h, link, pill, plain, text, toast } from '
 import { THEMES } from '../ui/themes';
 import type { Theme } from '../ui/themes';
 import { date, workouts } from '../ui/words';
+import { saveBackup } from './backup';
 import { Screen } from './screen';
 
 export class SettingsScreen extends Screen {
   draw(): Node[] {
     return [
       this.mainHeader('Settings'),
-      this.drawList(this.units(), this.alerts(), this.backup(), this.layout(), this.themes(), this.icons(), this.dangerZone()),
+      this.drawList(this.units(), this.restTimer(), this.backup(), this.layout(), this.themes(), this.icons(), this.dangerZone()),
     ];
   }
 
@@ -40,15 +42,21 @@ export class SettingsScreen extends Screen {
     );
   }
 
-  private alerts(): HTMLElement {
+  private restTimer(): HTMLElement {
     const { rest } = this.app.platform;
+    const { autoRest } = this.data;
     const choice = (label: string, alert: number): HTMLElement =>
       pill(label, rest.alert === alert, () => {
         rest.setAlert(alert);
         this.app.refresh();
       });
     return card(
-      h('h3', {}, 'When rest is over'),
+      h('h3', {}, 'Start the rest timer'),
+      choices(
+        pill('After each set', autoRest, () => this.set({ autoRest: true })),
+        pill('Myself', !autoRest, () => this.set({ autoRest: false })),
+      ),
+      h('h3', { class: 'next' }, 'When rest is over'),
       h(
         'div',
         { class: 'grid two' },
@@ -141,18 +149,11 @@ export class SettingsScreen extends Screen {
       h('h3', {}, 'Backup'),
       text('Keep a copy of your exercises, history and PRs, or bring one in from another phone.', 'note'),
       choices(
-        plain('Save backup', () => void this.saveBackup()),
+        plain('Save backup', () => void saveBackup(this.app)),
         plain('Import backup', () => void this.importBackup()),
       ),
       this.app.file.canUndoReplace() && link('Undo last import', () => this.confirmUndo()),
     );
-  }
-
-  private async saveBackup(): Promise<void> {
-    const now = new Date();
-    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-    const saved = await this.app.platform.exportFile(`pesolibre-backup-${today}.json`, write(this.data, 2));
-    if (saved !== null) toast(saved ? 'Backup saved.' : "The backup wasn't saved. Try another folder.");
   }
 
   private async importBackup(): Promise<void> {
@@ -175,6 +176,7 @@ export class SettingsScreen extends Screen {
         'the app now. You can undo this in Settings.',
       yes: 'Import',
       action: () => {
+        remindIn(backup, AFTER_BACKUP, Date.now());
         if (!this.app.file.replace(backup)) return toast("There isn't enough space to import. Nothing changed.");
         this.reload(`Imported ${workouts(backup.history.length)}.`);
       },

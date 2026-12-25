@@ -3,6 +3,7 @@ import { addDay, anyDone, dayName, group, lastSession, moveDay, nextDay } from '
 import { deleteIcon, h, heading, icon, iconButton, link, openRow, text } from '../ui/dom';
 import { draggable } from '../ui/drag';
 import { ago } from '../ui/words';
+import { backupReminder } from './backup';
 import { confirmDeleteDay } from './delete-day';
 import { Screen } from './screen';
 
@@ -35,6 +36,7 @@ export class PickerScreen extends Screen {
     const cards = this.data.days.map((d) => this.dayCard(d));
     const list = this.drawList(
       text(this.hint(), 'hint'),
+      !this.editing && !anyDone(this.data) && backupReminder(this.app),
       ...cards,
       link('Add day', () => {
         const day = addDay(this.data);

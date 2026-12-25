@@ -20,6 +20,8 @@ export function newData(): Data {
     theme: 'system',
     icon: 'green',
     compact: false,
+    autoRest: true,
+    remindAt: 0,
     startedAt: 0,
     nextId: 1,
     nextDayId: 0,

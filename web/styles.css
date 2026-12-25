@@ -1078,13 +1078,6 @@ input::placeholder {
   margin-top: 0;
 }
 
-.workout .delete {
-  width: auto;
-  min-height: 44px;
-  margin-top: 0;
-  padding: 0 14px;
-}
-
 .solid.delete {
   padding: 0 18px;
   background: var(--danger);
@@ -1122,4 +1115,19 @@ input::placeholder {
   max-width: 76px;
   margin: 0 auto;
   border-radius: 22%;
+}
+
+/* Correcting a finished workout */
+
+.field {
+  display: block;
+  margin: 4px 0 12px;
+}
+
+.grid.three-even {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+h3.next {
+  margin-top: 16px;
 }

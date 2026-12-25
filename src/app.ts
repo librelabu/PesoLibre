@@ -1,6 +1,6 @@
 import { DataFile } from './data-file';
 import { UNKNOWN } from './data/model';
-import type { Data, Day, Exercise } from './data/model';
+import type { Data, Day, Exercise, Session } from './data/model';
 import type { Muscle } from './data/muscles';
 import { addExercise, anyDone, NEW_NAME } from './data/routine';
 import { usePounds } from './data/units';
@@ -10,6 +10,7 @@ import { EveryDayScreen } from './screens/every-day';
 import { ExerciseScreen } from './screens/exercise';
 import { HistoryScreen } from './screens/history';
 import { MuscleScreen } from './screens/muscle';
+import { PastWorkoutScreen } from './screens/past-workout';
 import { PickerScreen } from './screens/picker';
 import type { Screen } from './screens/screen';
 import { SettingsScreen } from './screens/settings';
@@ -29,6 +30,7 @@ export class App {
   readonly welcome = new WelcomeScreen(this);
   readonly picker = new PickerScreen(this);
   readonly day = new DayScreen(this);
+  readonly pastWorkout = new PastWorkoutScreen(this);
   readonly everyDay = new EveryDayScreen(this);
   readonly workout = new WorkoutScreen(this);
   readonly history = new HistoryScreen(this);
@@ -132,6 +134,11 @@ export class App {
   openMuscle(muscle: Muscle): void {
     this.muscle.open(muscle);
     this.go(this.muscle);
+  }
+
+  openPastWorkout(session: Session): void {
+    this.pastWorkout.open(session);
+    this.go(this.pastWorkout);
   }
 
   openDay(day: Day): void {

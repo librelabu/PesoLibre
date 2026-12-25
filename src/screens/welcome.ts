@@ -1,3 +1,4 @@
+import { AFTER_BACKUP, remindIn } from '../data/backup-reminder';
 import type { Data } from '../data/model';
 import { useFullBodyPlan } from '../data/plans';
 import { read } from '../data/format';
@@ -76,6 +77,7 @@ export class WelcomeScreen extends Screen {
     } catch {
       return toast("That file isn't a PesoLibre backup. Nothing changed.");
     }
+    remindIn(backup, AFTER_BACKUP, Date.now());
     this.app.file.data = backup;
     this.save();
     this.app.reload();

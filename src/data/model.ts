@@ -80,6 +80,10 @@ export interface Data {
   icon: string;
   /** Tighter spacing, so more fits on screen. */
   compact: boolean;
+  /** Start a rest when a set is ticked. */
+  autoRest: boolean;
+  /** When to remind the user to save a backup. */
+  remindAt: number;
   /** When the first set of the current workout was ticked, or 0. */
   startedAt: number;
   nextId: number;

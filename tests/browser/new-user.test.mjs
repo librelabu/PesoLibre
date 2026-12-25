@@ -72,7 +72,9 @@ test('a new user can bring a backup, and a wrong file changes nothing', async (t
   assert.equal(await phone.saved(), null);
   await choose(sample);
   await phone.sees('Pick your day');
-  assert.deepEqual(await phone.saved(), JSON.parse(sample));
+  const { remindAt, ...rest } = await phone.saved();
+  assert.ok(remindAt > Date.now());
+  assert.deepEqual(rest, JSON.parse(sample));
 });
 
 test('someone who already uses the app never sees the welcome', async (t) => {

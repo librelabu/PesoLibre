@@ -43,7 +43,7 @@ test('a backup brings everything back, and an import can be undone', async (t) =
   assert.match(file.suggestedFilename(), /^pesolibre-backup-\d{4}-\d\d-\d\d\.json$/);
   const backup = readFileSync(await file.path(), 'utf8');
 
-  await phone.tap('History', 'Delete');
+  await phone.tap('History', 'Delete workout');
   await phone.confirm();
   const without = await phone.saved();
   await phone.tap('Settings');
@@ -51,7 +51,9 @@ test('a backup brings everything back, and an import can be undone', async (t) =
   await phone.sees(/The backup has 1 workout, the latest from/);
   await phone.confirm();
   await phone.toast('Imported 1 workout.');
-  assert.deepEqual(await phone.saved(), before);
+  const { remindAt, ...rest } = await phone.saved();
+  assert.ok(remindAt > Date.now());
+  assert.deepEqual(rest, before);
   await phone.tap('Undo last import');
   await phone.confirm();
   await phone.toast('Import undone.');

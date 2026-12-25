@@ -12,6 +12,8 @@ export interface CardHost {
   readonly data: Data;
   /** The set whose reps are being adjusted, on whichever card it is. */
   active: { exercise: number; set: number } | null;
+  /** A set was ticked or unticked. */
+  setTicked(e: Exercise, set: number): void;
   cardChanged(card: ExerciseCard): void;
   openExercise(id: number): void;
 }
@@ -88,7 +90,10 @@ export class ExerciseCard {
     const reps = e.reps[set] === UNKNOWN ? '\u2013' : String(e.reps[set]);
     const says = `Set ${set + 1}, ${reps} ${this.counts}, ${done ? 'done' : 'not done'}`;
     const tap = (): void => {
-      if (!done) setDone(host.data, e, set, true, Date.now());
+      if (!done) {
+        setDone(host.data, e, set, true, Date.now());
+        host.setTicked(e, set);
+      }
       host.active = open ? null : { exercise: e.id, set };
       host.cardChanged(this);
     };
@@ -106,6 +111,7 @@ export class ExerciseCard {
       iconButton('plus', `More ${this.counts}`, () => this.stepReps(set, step)),
       link('Undo', () => {
         setDone(this.host.data, this.e, set, false, 0);
+        this.host.setTicked(this.e, set);
         this.host.active = null;
         this.host.cardChanged(this);
       }),
