@@ -1024,6 +1024,15 @@ dialog h2 {
   margin-top: 12px;
 }
 
+input::placeholder {
+  color: var(--sub);
+  opacity: 0.8;
+}
+
+input + .muscles-worked {
+  margin-top: 12px;
+}
+
 /* Settings that delete things */
 
 .danger-zone {

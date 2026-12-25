@@ -1,8 +1,10 @@
 import type { Exercise } from '../data/model';
 import { allMuscles, allRoles, MUSCLES, musclesOf, ROLES } from '../data/muscles';
-import type { Muscle } from '../data/muscles';
+import type { Muscle, Muscles } from '../data/muscles';
 import { ask } from '../ui/dialog';
 import { choices, h, pill } from '../ui/dom';
+
+const same = (a: Muscles, b: Muscles): boolean => allMuscles.every((m) => a[m] === b[m]);
 
 /** Lets the user say which muscles an exercise works. */
 export function askMuscles(e: Exercise, changed: () => void): void {
@@ -36,7 +38,8 @@ export function askMuscles(e: Exercise, changed: () => void): void {
     body: h('div', {}, ...allMuscles.map(group)),
     yes: 'Save',
     action: () => {
-      e.chosenMuscles = chosen;
+      // Saved without a change, it still goes by the name.
+      if (e.chosenMuscles || !same(chosen, musclesOf(e))) e.chosenMuscles = chosen;
       changed();
     },
   });

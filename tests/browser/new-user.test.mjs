@@ -35,7 +35,7 @@ test('a new user can build their own routine', async (t) => {
   await phone.sees('This day is empty. Add your first exercise.');
   assert.equal(await phone.button('Log Day 1').count(), 0);
   await phone.tap('Add exercise');
-  await phone.page.getByLabel('Exercise name').click();
+  // The cursor is already in the name.
   await phone.page.keyboard.type('Squat');
   await phone.tap('Back');
   await phone.tapIn(1, /^Weight /);
@@ -79,4 +79,35 @@ test('someone who already uses the app never sees the welcome', async (t) => {
   const phone = await open(t);
   await phone.sees('Pick your day');
   assert.equal(await phone.page.getByText('Welcome').count(), 0);
+});
+
+test('the muscles of a new exercise follow its name, until the user chooses them', async (t) => {
+  const phone = await open(t, { file: null });
+  const name = phone.page.getByLabel('Exercise name');
+  const muscles = async () => (await phone.exercise(1)).muscles;
+  await phone.tap(/^Build my own/, 'Add exercise');
+  await phone.sees('Type the name first. The app fills in the muscles for most exercises.');
+  assert.equal(await phone.button(/muscles$/).count(), 0);
+
+  await name.fill('Hip');
+  await phone.sees(/^No match for this name yet/);
+  await name.fill('Hip thrust');
+  await phone.sees('Muscles filled in from the name.');
+  await phone.page.locator('.result', { hasText: 'Main' }).getByText('Glutes').waitFor();
+
+  // Only looking at the choices doesn't fix them.
+  await phone.tap('Change muscles');
+  await phone.confirm();
+  await phone.sees('Muscles filled in from the name.');
+  assert.equal(await muscles(), undefined);
+
+  await phone.tap('Change muscles', 'Quads, supporting');
+  await phone.confirm();
+  await phone.sees('You chose these muscles.');
+  await name.fill('Bench press');
+  assert.equal((await muscles()).GLUTES, 'MAIN');
+  await phone.tap('Go by the name');
+  await phone.page.locator('.result', { hasText: 'Main' }).getByText('Chest').waitFor();
+  assert.equal(await muscles(), undefined);
+  assert.deepEqual(phone.errors, []);
 });

@@ -1,6 +1,5 @@
 import type { Exercise } from '../data/model';
 import { best, points } from '../data/records';
-import { allRoles, listMuscles, MUSCLES, musclesOf, ROLES } from '../data/muscles';
 import { deleteExercise, findExercise, label, moveExercise, NEW_NAME, setCount, setEvery, setTimed, toggleDay } from '../data/routine';
 import { showSets, showWeight } from '../data/units';
 import { lineChart, onlyReps, resultLine } from '../ui/charts';
@@ -8,7 +7,7 @@ import { ask } from '../ui/dialog';
 import { bar, card, choices, h, heading, iconButton, link, nameField, pill, resultRow, row, text, toast } from '../ui/dom';
 import { countedIn, date, pr } from '../ui/words';
 import { PAGE } from './history';
-import { askMuscles } from './muscles-dialog';
+import { MusclesWorked } from './muscles-worked';
 import { askPr } from './pr-dialog';
 import { Screen } from './screen';
 
@@ -20,12 +19,21 @@ export class ExerciseScreen extends Screen {
   private origin: Screen | null = null;
   /** How many past workouts are listed. */
   private listed = PAGE;
+  /** Set until a new exercise was shown once, to put the cursor in its name. */
+  private naming = false;
 
   open(id: number, origin: Screen): void {
     this.id = id;
     this.origin = origin;
     this.listed = PAGE;
     this.place = 0;
+    this.naming = findExercise(this.data, id)?.name === NEW_NAME;
+  }
+
+  shown(): void {
+    super.shown();
+    if (this.naming) this.list.querySelector('input')?.focus();
+    this.naming = false;
   }
 
   back(): boolean {
@@ -36,16 +44,25 @@ export class ExerciseScreen extends Screen {
   draw(): Node[] {
     const e = findExercise(this.data, this.id) ?? this.data.exercises[0];
     const toEdit = (): void => this.list.scrollTo({ top: this.list.scrollHeight, behavior: 'smooth' });
-    const edit = [heading('Edit exercise'), this.edit(e)];
-    const muscles = [heading('Muscles worked'), this.muscles(e)];
+    const muscles = new MusclesWorked(e, () => this.app.save());
     // With nothing to look back on yet, naming it and setting it up comes first.
     if (!best(this.data, e) && points(this.data, e.id).length === 0) {
-      return [this.backHeader(label(this.data, e)), this.drawList(...edit, ...muscles)];
+      return [
+        this.backHeader(label(this.data, e)),
+        this.drawList(card(...this.name(e, muscles), muscles.el), heading('Sets and days'), this.edit(e)),
+      ];
     }
     const past = [heading('Past workouts'), this.pastWorkouts(e)];
     return [
       this.backHeader(label(this.data, e), link('Edit', toEdit)),
-      this.drawList(this.progress(e), ...muscles, ...past, ...edit),
+      this.drawList(
+        this.progress(e),
+        heading('Muscles worked'),
+        card(muscles.el),
+        ...past,
+        heading('Edit exercise'),
+        this.edit(e, ...this.name(e, muscles)),
+      ),
     ];
   }
 
@@ -73,19 +90,6 @@ export class ExerciseScreen extends Screen {
     );
   }
 
-  private muscles(e: Exercise): HTMLElement {
-    const works = listMuscles(musclesOf(e));
-    const rows = allRoles.map((role) => {
-      const names = works.filter(([, r]) => r === role).map(([m]) => MUSCLES[m]);
-      return names.length > 0 && resultRow(ROLES[role].label, names.join(', '));
-    });
-    return card(
-      ...rows,
-      works.length === 0 && text("None set yet, so it isn't counted in your muscle progress.", 'sub'),
-      link('Change muscles', () => askMuscles(e, () => this.changed())),
-    );
-  }
-
   private pastWorkouts(e: Exercise): HTMLElement {
     const results = this.data.history
       .flatMap((s) => s.entries.filter((x) => x.id === e.id).map((x) => ({ time: s.time, entry: x })))
@@ -106,16 +110,20 @@ export class ExerciseScreen extends Screen {
 
   // ---- Settings of the exercise ----
 
-  private edit(e: Exercise): HTMLElement {
-    const name = nameField('Exercise name', e.name, (value) => {
+  /** The field for the name. The muscles follow what is typed. */
+  private name(e: Exercise, muscles: MusclesWorked): HTMLElement[] {
+    const field = nameField('Exercise name', e.name === NEW_NAME ? '' : e.name, (value) => {
       e.name = value;
       this.app.save();
+      muscles.draw();
     });
-    // A new one still needs its own name, so typing replaces this one.
-    name.addEventListener('focus', () => e.name === NEW_NAME && name.select());
+    field.placeholder = 'For example, Hip thrust';
+    return [text('Name', 'note'), field];
+  }
+
+  private edit(e: Exercise, ...name: HTMLElement[]): HTMLElement {
     return card(
-      text('Name', 'note'),
-      name,
+      ...name,
       this.counting(e),
       this.sets(e),
       text('Do it on', 'note'),
