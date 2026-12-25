@@ -701,7 +701,7 @@ main > .link {
   font-size: 1.0625rem;
 }
 
-.log + .link {
+.log ~ .link {
   margin: 0 auto;
 }
 
@@ -1065,6 +1065,11 @@ input::placeholder {
 .pill.delete {
   margin-top: 8px;
   border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.round.delete {
   background: var(--danger-soft);
   color: var(--danger);
 }

@@ -38,6 +38,7 @@ const ICONS = {
   check: 'M5,12.5l4.5,4.5l9.5,-10',
   up: 'M6,14.5l6,-6l6,6',
   down: 'M6,9.5l6,6l6,-6',
+  trash: 'M4.5,7h15M9.5,7v-2.5h5v2.5M6.5,7l1,13h9l1,-13M10.2,11v5M13.8,11v5',
   minus: 'M6,12h12',
   plus: 'M6,12h12M12,6v12',
   today: 'M9,12h6M7,6.5v11M17,6.5v11M4,9v6M20,9v6',
@@ -82,6 +83,12 @@ export const deleteButton = (label: string, action: Action): HTMLButtonElement =
 
 export const iconButton = (name: IconName, says: string, action: Action): HTMLButtonElement =>
   h('button', { class: 'round', type: 'button', onclick: action, 'aria-label': says }, icon(name));
+
+export function deleteIcon(says: string, action: Action): HTMLButtonElement {
+  const button = iconButton('trash', says, action);
+  button.classList.add('delete');
+  return button;
+}
 
 /** Buttons of the same width next to each other. */
 export const choices = (...buttons: Child[]): HTMLElement => h('div', { class: 'choices' }, ...buttons);

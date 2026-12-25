@@ -1,8 +1,9 @@
 import type { Day } from '../data/model';
 import { addDay, anyDone, dayName, group, lastSession, moveDay, nextDay } from '../data/routine';
-import { h, heading, icon, iconButton, link, text } from '../ui/dom';
+import { deleteIcon, h, heading, icon, iconButton, link, text } from '../ui/dom';
 import { draggable } from '../ui/drag';
 import { ago } from '../ui/words';
+import { confirmDeleteDay } from './delete-day';
 import { Screen } from './screen';
 
 /** The first screen: which day is it? Also where days are put in order. */
@@ -52,7 +53,7 @@ export class PickerScreen extends Screen {
   }
 
   private hint(): string {
-    if (this.editing) return 'Tap a day to change it, copy it or delete it. Hold and drag to move it.';
+    if (this.editing) return 'Tap a day to rename it, copy it or choose its exercises. Hold and drag to move it.';
     const last = lastSession(this.data);
     return last ? `Last time was ${dayName(this.data, last)}, ${ago(last.time)}.` : 'Ready when you are.';
   }
@@ -87,6 +88,7 @@ export class PickerScreen extends Screen {
         ? [
             iconButton('up', `Move ${day.name} up`, () => this.move(at, at - 1)),
             iconButton('down', `Move ${day.name} down`, () => this.move(at, at + 1)),
+            deleteIcon(`Delete ${day.name}`, () => confirmDeleteDay(this.app, day)),
           ]
         : [icon('forward')]),
     );

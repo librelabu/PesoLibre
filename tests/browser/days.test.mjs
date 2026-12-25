@@ -43,14 +43,43 @@ test('the last day and the day in progress stay', async (t) => {
   await phone.pick(1);
   await phone.tapIn(1, /^Set 1, /);
   await phone.tap('Back', 'Edit', /^Day 1\. /, 'Delete day');
-  await phone.toast('Log the workout in progress first.');
+  await phone.toast('Log this workout first, or untick its sets.');
   await phone.tap('Back');
   for (const day of [2, 3]) {
     await phone.tap(new RegExp(`^Day ${day}\\. `), 'Delete day');
     await phone.confirm();
   }
   await phone.tap(/^Day 1\. /, 'Delete day');
-  await phone.toast('Keep at least one day.');
+  await phone.toast('This is your only day. Add another one first.');
+});
+
+test('a day can be deleted from the list of days, and changed from its workout', async (t) => {
+  const phone = await open(t);
+  await phone.tap('Edit', 'Delete Day 2');
+  await phone.confirm();
+  assert.equal(await names(phone), 'Day 1,Day 3');
+  await phone.tap('Done');
+  await phone.pick(3);
+  await phone.tap('Edit day', 'Back');
+  await phone.sees('Log Day 3');
+  await phone.tap('Edit day', 'Delete day');
+  await phone.confirm();
+  await phone.sees('Pick your day');
+  assert.equal(await names(phone), 'Day 1');
+  assert.deepEqual(phone.errors, []);
+});
+
+test('a new day can get a new exercise right away', async (t) => {
+  const phone = await open(t);
+  await phone.tap('Edit', 'Add day', 'Add new exercise');
+  await phone.page.getByLabel('Exercise name').fill('Hip thrust');
+  await phone.page.keyboard.press('Enter');
+  await phone.tap('Back');
+  await phone.sees('Edit day');
+  assert.equal(await phone.page.getByRole('checkbox', { name: 'Hip thrust' }).getAttribute('aria-checked'), 'true');
+  await phone.tap('Back', 'Done', /^Day 4\. Hip thrust/);
+  await phone.sees('Hip thrust');
+  assert.deepEqual(phone.errors, []);
 });
 
 test('holding a day and dragging it moves it', async (t) => {

@@ -1,8 +1,8 @@
 import type { App } from '../app';
 import type { Data, Exercise } from '../data/model';
-import { doneCount, onDay, sum, UNKNOWN } from '../data/model';
+import { doneCount, onDay, sum } from '../data/model';
 import { newBests } from '../data/records';
-import { addExercise, anyDone, currentDay, dayName, finish, group, NEW_NAME, reorder } from '../data/routine';
+import { anyDone, currentDay, dayName, finish, group, reorder } from '../data/routine';
 import { ask } from '../ui/dialog';
 import { bar, heading, link, setBar, solid, text, toast } from '../ui/dom';
 import { draggable } from '../ui/drag';
@@ -46,6 +46,7 @@ export class WorkoutScreen extends Screen {
     this.progressBar = bar(0, 'top');
     this.logButton = solid(`Log ${day.name}`, () => this.confirmLog());
     this.logButton.classList.add('log');
+    const add = (): void => this.app.newExercise(day);
     const list = this.drawList();
     const empty = this.setsLeft().total === 0;
     list.append(
@@ -53,7 +54,8 @@ export class WorkoutScreen extends Screen {
       ...this.section(list, 'Every session', true),
       ...this.section(list, day.name, false),
       ...(empty ? [] : [this.logButton]),
-      empty ? solid('Add exercise', () => this.add()) : link('Add exercise', () => this.add()),
+      empty ? solid('Add exercise', add) : link('Add exercise', add),
+      link('Edit day', () => this.app.openDay(day)),
       ...(empty ? [] : [text('Hold and drag an exercise to move it.', 'note center')]),
     );
     this.rest.update();
@@ -96,13 +98,6 @@ export class WorkoutScreen extends Screen {
     this.app.save();
     for (const card of this.cards) if (card === changed || card.showsReps()) card.draw();
     this.updateProgress();
-  }
-
-  private add(): void {
-    const e = addExercise(this.data, NEW_NAME, [UNKNOWN, UNKNOWN, UNKNOWN]);
-    e.days = [this.data.day];
-    this.app.save();
-    this.app.openExercise(e.id);
   }
 
   // ---- Logging ----

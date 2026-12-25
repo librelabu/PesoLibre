@@ -1,7 +1,8 @@
 import { DataFile } from './data-file';
+import { UNKNOWN } from './data/model';
 import type { Data, Day } from './data/model';
 import type { Muscle } from './data/muscles';
-import { anyDone } from './data/routine';
+import { addExercise, anyDone, NEW_NAME } from './data/routine';
 import { usePounds } from './data/units';
 import type { Platform } from './platform/platform';
 import { DayScreen } from './screens/day';
@@ -114,14 +115,23 @@ export class App {
     this.go(this.exercise);
   }
 
+  /** Adds an exercise to a day and opens it, to give it a name. */
+  newExercise(day: Day): void {
+    const e = addExercise(this.data, NEW_NAME, [UNKNOWN, UNKNOWN, UNKNOWN]);
+    e.days = [day.id];
+    this.save();
+    this.openExercise(e.id);
+  }
+
   openMuscle(muscle: Muscle): void {
     this.muscle.open(muscle);
     this.go(this.muscle);
   }
 
   openDay(day: Day): void {
-    this.day.open(day.id);
-    this.picker.editing = true;
+    const inWorkout = this.screen === this.workout;
+    this.day.open(day.id, inWorkout ? this.workout : this.picker);
+    this.picker.editing = !inWorkout;
     this.go(this.day);
   }
 
