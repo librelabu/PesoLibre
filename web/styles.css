@@ -9,6 +9,9 @@
   --selected: #e4f2e9;
   --on-ui: #ffffff;
   --accent: #a64232;
+  --danger: #b3261e;
+  --danger-soft: #b3261e14;
+  --on-danger: #ffffff;
 }
 
 /* Comfortable spacing. Compact changes it below. */
@@ -602,7 +605,8 @@ main > .link {
   color: var(--on-ui);
 }
 
-[aria-checked='true'] .box .icon {
+.check[aria-checked='true'] .box .icon {
+  color: inherit;
   visibility: visible;
 }
 
@@ -1029,16 +1033,64 @@ input::placeholder {
   opacity: 0.8;
 }
 
-input + .muscles-worked {
+/* Joined to the field above it */
+.suggestions {
+  overflow: hidden;
+  border-radius: 0 0 12px 12px;
+  background: var(--selected);
+}
+
+.suggestions button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  text-align: left;
+}
+
+.suggestions button + button {
+  border-top: 1px solid var(--line);
+}
+
+.suggestions + .muscles-worked {
   margin-top: 12px;
 }
 
 /* Settings that delete things */
 
 .danger-zone {
-  border-color: var(--accent);
+  border-color: var(--danger);
 }
 
-.link.danger {
-  color: var(--accent);
+.pill.delete {
+  margin-top: 8px;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.choices .delete {
+  margin-top: 0;
+}
+
+.workout .delete {
+  width: auto;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 14px;
+}
+
+.solid.delete {
+  padding: 0 18px;
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+/* Names of exercises stand out from the rest */
+
+.exercise-name,
+.exercise .name,
+.suggestions strong,
+.workout .result span:first-child {
+  color: var(--ui);
 }

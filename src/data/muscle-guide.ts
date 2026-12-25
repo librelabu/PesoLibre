@@ -15,6 +15,7 @@
  */
 
 import type { Muscle, Muscles } from './muscles';
+import { spelledOut } from './spelling';
 
 interface Rule {
   name: RegExp;
@@ -30,6 +31,16 @@ function rule(name: RegExp, main: Muscle[], supporting: Muscle[] = []): Rule {
 
 /** The first one that matches counts, so the special ones come before the general ones. */
 const RULES: Rule[] = [
+  // Muscles that aren't followed, so that they don't count as biceps.
+  rule(/wrist|forearm|\bneck\b/, []),
+
+  // Just the muscle.
+  rule(/^glutes?$/, ['GLUTES']),
+  rule(/^quads?$/, ['QUADS']),
+  rule(/^hamstrings?$/, ['HAMSTRINGS']),
+  rule(/^lower back$/, ['LOWER_BACK']),
+  rule(/^(upper )?back$/, ['BACK']),
+
   // Several movements in one.
   rule(/burpee|devil'?s? press/, ['QUADS', 'CHEST'], ['GLUTES', 'SHOULDERS', 'TRICEPS', 'ABS']),
   rule(/thruster|wall ball|squat.*(to|and|&).*press/, ['QUADS', 'SHOULDERS'], ['GLUTES', 'TRICEPS']),
@@ -41,12 +52,13 @@ const RULES: Rule[] = [
   rule(/abduct|clam.?shell|fire hydrant|(band|monster|lateral) walk/, ['GLUTES']),
   rule(/adduct|copenhagen/, ['ADDUCTORS']),
   rule(/hip thrust|glute bridge|frog pump/, ['GLUTES'], ['HAMSTRINGS', 'LOWER_BACK']),
+  rule(/(hip|glute) press/, ['GLUTES'], ['HAMSTRINGS']),
   rule(/tricep.*kick ?back/, ['TRICEPS']),
   rule(/kick ?back|hip extension|donkey kick/, ['GLUTES'], ['HAMSTRINGS']),
   rule(/pull.?through|\bswings?\b/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK']),
   rule(/glute.?ham|\bghr\b/, ['HAMSTRINGS'], ['GLUTES']),
-  rule(/romanian|\brdls?\b|stiff.?leg|straight.?leg.*deadlift|good ?morning/, ['HAMSTRINGS'], ['GLUTES', 'LOWER_BACK']),
-  rule(/deadlift|rack pull/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK', 'QUADS']),
+  rule(/romanian|\brdls?\b|stiff.?leg|straight.?leg.*dead ?lift|good ?morning/, ['HAMSTRINGS'], ['GLUTES', 'LOWER_BACK']),
+  rule(/dead ?lift|rack pull/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK', 'QUADS']),
   rule(/\bcleans?\b/, ['GLUTES', 'HAMSTRINGS'], ['QUADS', 'LOWER_BACK', 'BACK']),
   rule(/(hamstring|leg|nordic).*curl|curl femoral/, ['HAMSTRINGS']),
   rule(/(quad|leg|knee) extension|wall.?sit|sissy/, ['QUADS']),
@@ -67,7 +79,7 @@ const RULES: Rule[] = [
   rule(/upright row/, ['SHOULDERS'], ['BACK', 'BICEPS']),
   rule(/(lateral|lat|side|front) raise|battle rope/, ['SHOULDERS']),
   rule(/overhead.*tricep|(overhead|tricep|elbow).*extension/, ['TRICEPS']),
-  rule(/shoulder|overhead|military|\bohp\b|arnold|push press|landmine press|hand.?stand|pike push/, ['SHOULDERS'], ['TRICEPS']),
+  rule(/shoulder|overhead|military|\bohp\b|arnold|(push|\bz|seated) press|landmine press|hand.?stand|pike push/, ['SHOULDERS'], ['TRICEPS']),
 
   // Back.
   rule(/shrug/, ['BACK']),
@@ -76,7 +88,7 @@ const RULES: Rule[] = [
   rule(/pull.?over/, ['CHEST'], ['BACK']),
 
   // Arms and chest.
-  rule(/tricep|push.?down|skull|close.?grip.*(bench|press)/, ['TRICEPS']),
+  rule(/tricep|(push|press).?down|\bjm press|skull|close.?grip.*(bench|press)/, ['TRICEPS']),
   rule(/curl|bicep/, ['BICEPS']),
   rule(/\bfly|\bflye|pec.?deck|cross.?over/, ['CHEST'], ['SHOULDERS']),
   rule(
@@ -93,8 +105,8 @@ const known = new Map<string, Muscles>();
 export function guessMuscles(name: string): Muscles {
   let muscles = known.get(name);
   if (!muscles) {
-    const lower = name.toLowerCase();
-    muscles = RULES.find((r) => r.name.test(lower))?.muscles ?? {};
+    const find = (text: string): Muscles | undefined => RULES.find((r) => r.name.test(text))?.muscles;
+    muscles = find(spelledOut(name)) ?? find(name.toLowerCase()) ?? {};
     known.set(name, muscles);
   }
   return muscles;

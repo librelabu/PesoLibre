@@ -33,8 +33,16 @@ export const THEMES: Theme[] = [
 export const findTheme = (id: string, phoneIsDark: boolean): Theme =>
   THEMES.find((t) => t.id === id) ?? THEMES[phoneIsDark ? 1 : 0];
 
+/** Red for what deletes something: the button, its background, and the text when the button is filled. */
+const DANGER = {
+  light: { danger: '#b3261e', 'danger-soft': '#b3261e14', 'on-danger': '#ffffff' },
+  dark: { danger: '#ff8f87', 'danger-soft': '#ff8f871a', 'on-danger': '#2b0806' },
+};
+
 export function wearTheme(theme: Theme): void {
   const root = document.documentElement;
   for (const role of ROLES) root.style.setProperty(`--${role}`, theme.colors[role]);
+  const danger = DANGER[theme.dark ? 'dark' : 'light'];
+  for (const [name, color] of Object.entries(danger)) root.style.setProperty(`--${name}`, color);
   root.style.colorScheme = theme.dark ? 'dark' : 'light';
 }

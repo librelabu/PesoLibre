@@ -7,20 +7,22 @@ interface Question {
   body: string | HTMLElement;
   yes: string;
   no?: string;
+  /** The answer deletes something, so its button is red. */
+  deletes?: boolean;
   action: Action;
 }
 
 let open: HTMLDialogElement | null = null;
 
 /** Asks before acting. Tapping outside is a no. */
-export function ask({ title, body, yes, no = 'Cancel', action }: Question): void {
+export function ask({ title, body, yes, no = 'Cancel', deletes = false, action }: Question): void {
   closeDialog();
   const form = h(
     'form',
     {},
     h('h2', {}, title),
     h('div', { class: 'dialog-body' }, body),
-    h('div', { class: 'dialog-buttons' }, link(no, closeDialog), h('button', { class: 'link', type: 'submit' }, yes)),
+    h('div', { class: 'dialog-buttons' }, link(no, closeDialog), h('button', { class: deletes ? 'solid delete' : 'link', type: 'submit' }, yes)),
   );
   const dialog = h('dialog', { 'aria-label': title }, form);
   form.addEventListener('submit', (e) => {

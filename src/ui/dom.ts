@@ -76,6 +76,10 @@ export const pill = (label: string, on: boolean, action: Action, says?: string):
 export const plain = (label: string, action: Action): HTMLButtonElement =>
   h('button', { class: 'pill', type: 'button', onclick: action }, label);
 
+/** A red button for what can't easily be brought back. */
+export const deleteButton = (label: string, action: Action): HTMLButtonElement =>
+  h('button', { class: 'pill delete', type: 'button', onclick: action }, label);
+
 export const iconButton = (name: IconName, says: string, action: Action): HTMLButtonElement =>
   h('button', { class: 'round', type: 'button', onclick: action, 'aria-label': says }, icon(name));
 

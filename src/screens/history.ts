@@ -6,7 +6,7 @@ import { showSets } from '../data/units';
 import { workoutsPerWeek } from '../data/weeks';
 import { resultLine, sparkline, weekBars } from '../ui/charts';
 import { ask } from '../ui/dialog';
-import { card, h, heading, link, openRow, resultRow, row, text } from '../ui/dom';
+import { card, deleteButton, h, heading, link, openRow, resultRow, row, text } from '../ui/dom';
 import { date, pr, weightNow, workouts } from '../ui/words';
 import { MuscleSection } from './muscle-section';
 import { Screen } from './screen';
@@ -71,15 +71,17 @@ export class HistoryScreen extends Screen {
     return openRow(
       [name, now, record ? pr(record, e.timed) : ''].join('. '),
       () => this.app.openExercise(e.id),
-      h('div', { class: 'name' }, h('strong', {}, name), text(now, 'note'), record && text(pr(record, e.timed), 'note')),
+      h('div', { class: 'name' }, h('strong', { class: 'exercise-name' }, name), text(now, 'note'), record && text(pr(record, e.timed), 'note')),
       past.length > 1 && record && sparkline(resultLine(past, record, e.timed)),
     );
   }
 
   private workoutCard(s: Session): HTMLElement {
     const title = `${date(s.time)}  ·  ${dayName(this.data, s)}`;
-    return card(
-      row(h('strong', { class: 'name' }, title), link('Delete', () => this.confirmDelete(s))),
+    return h(
+      'div',
+      { class: 'card workout' },
+      row(h('strong', { class: 'name' }, title), deleteButton('Delete', () => this.confirmDelete(s))),
       ...s.entries.map((e) => resultRow(e.name, showSets(e.weight, e.reps, isTimed(this.data, e)))),
     );
   }
@@ -89,6 +91,7 @@ export class HistoryScreen extends Screen {
       title: 'Delete this workout?',
       body: `${date(s.time)}, ${dayName(this.data, s)}. Any PR set in it goes too. This can't be undone.`,
       yes: 'Delete',
+      deletes: true,
       action: () => {
         this.data.history = this.data.history.filter((x) => x !== s);
         this.changed();

@@ -4,8 +4,9 @@ import { deleteExercise, findExercise, label, moveExercise, NEW_NAME, setCount, 
 import { showSets, showWeight } from '../data/units';
 import { lineChart, onlyReps, resultLine } from '../ui/charts';
 import { ask } from '../ui/dialog';
-import { bar, card, choices, h, heading, iconButton, link, nameField, pill, resultRow, row, text, toast } from '../ui/dom';
+import { bar, card, choices, deleteButton, h, heading, iconButton, link, pill, resultRow, row, text, toast } from '../ui/dom';
 import { countedIn, date, pr } from '../ui/words';
+import { exerciseName } from './exercise-name';
 import { PAGE } from './history';
 import { MusclesWorked } from './muscles-worked';
 import { askPr } from './pr-dialog';
@@ -48,13 +49,13 @@ export class ExerciseScreen extends Screen {
     // With nothing to look back on yet, naming it and setting it up comes first.
     if (!best(this.data, e) && points(this.data, e.id).length === 0) {
       return [
-        this.backHeader(label(this.data, e)),
+        this.header(e),
         this.drawList(card(...this.name(e, muscles), muscles.el), heading('Sets and days'), this.edit(e)),
       ];
     }
     const past = [heading('Past workouts'), this.pastWorkouts(e)];
     return [
-      this.backHeader(label(this.data, e), link('Edit', toEdit)),
+      this.header(e, link('Edit', toEdit)),
       this.drawList(
         this.progress(e),
         heading('Muscles worked'),
@@ -64,6 +65,12 @@ export class ExerciseScreen extends Screen {
         this.edit(e, ...this.name(e, muscles)),
       ),
     ];
+  }
+
+  private header(e: Exercise, extra?: Node): HTMLElement {
+    const el = this.backHeader(label(this.data, e), extra);
+    el.querySelector('h1')?.classList.add('exercise-name');
+    return el;
   }
 
   private progress(e: Exercise): HTMLElement {
@@ -110,15 +117,12 @@ export class ExerciseScreen extends Screen {
 
   // ---- Settings of the exercise ----
 
-  /** The field for the name. The muscles follow what is typed. */
+  /** The muscles follow what is typed. */
   private name(e: Exercise, muscles: MusclesWorked): HTMLElement[] {
-    const field = nameField('Exercise name', e.name === NEW_NAME ? '' : e.name, (value) => {
-      e.name = value;
+    return exerciseName(e, () => {
       this.app.save();
       muscles.draw();
     });
-    field.placeholder = 'For example, Hip thrust';
-    return [text('Name', 'note'), field];
   }
 
   private edit(e: Exercise, ...name: HTMLElement[]): HTMLElement {
@@ -132,7 +136,7 @@ export class ExerciseScreen extends Screen {
         link('Move up', () => this.move(e, -1)),
         link('Move down', () => this.move(e, 1)),
       ),
-      link('Delete exercise', () => this.confirmDelete(e)),
+      deleteButton('Delete exercise', () => this.confirmDelete(e)),
     );
   }
 
@@ -191,6 +195,7 @@ export class ExerciseScreen extends Screen {
       title: `Delete ${e.name}?`,
       body: 'It leaves your routine. Finished workouts keep their record of it.',
       yes: 'Delete',
+      deletes: true,
       action: () => {
         deleteExercise(this.data, e);
         this.app.save();

@@ -1,7 +1,7 @@
 import type { Day, Exercise } from '../data/model';
 import { anyDone, currentDay, deleteDay, duplicateDay, findDay, label, toggleDay } from '../data/routine';
 import { ask } from '../ui/dialog';
-import { card, choices, h, heading, icon, nameField, plain, text, toast } from '../ui/dom';
+import { card, choices, deleteButton, h, heading, icon, nameField, plain, text, toast } from '../ui/dom';
 import { Screen } from './screen';
 
 /** One day of the routine: its name and which exercises are on it. */
@@ -40,7 +40,7 @@ export class DayScreen extends Screen {
         ),
         choices(
           plain('Duplicate', () => this.duplicate(day)),
-          plain('Delete day', () => this.confirmDelete(day)),
+          deleteButton('Delete day', () => this.confirmDelete(day)),
         ),
       ),
     ];
@@ -74,6 +74,7 @@ export class DayScreen extends Screen {
       title: `Delete ${day.name}?`,
       body: 'Your past workouts, PRs and exercises stay. You can put its exercises on another day.',
       yes: 'Delete',
+      deletes: true,
       action: () => {
         deleteDay(this.data, day);
         this.app.save();

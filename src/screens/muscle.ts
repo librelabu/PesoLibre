@@ -64,7 +64,7 @@ export class MuscleScreen extends Screen {
     return openRow(
       `${name}. ${now}. ${change}`,
       () => this.app.openExercise(e.id),
-      h('div', { class: 'name' }, h('strong', {}, name), text(now, 'note')),
+      h('div', { class: 'name' }, h('strong', { class: 'exercise-name' }, name), text(now, 'note')),
       h('span', { class: 'figure' }, change),
     );
   }

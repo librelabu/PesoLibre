@@ -111,3 +111,22 @@ test('the muscles of a new exercise follow its name, until the user chooses them
   assert.equal(await muscles(), undefined);
   assert.deepEqual(phone.errors, []);
 });
+
+test('a new exercise can be picked from suggestions, also with a typo', async (t) => {
+  const phone = await open(t, { file: null });
+  await phone.tap(/^Build my own/, 'Add exercise');
+  await phone.page.keyboard.type('hip thu');
+  await phone.tap(/^Hip thrust\. Glutes/);
+  assert.equal(await phone.page.getByLabel('Exercise name').inputValue(), 'Hip thrust');
+  assert.equal(await phone.page.locator('.suggestions button').count(), 0);
+  assert.equal((await phone.exercise(1)).name, 'Hip thrust');
+  await phone.sees('Muscles filled in from the name.');
+
+  // Any other name is fine too.
+  await phone.page.getByLabel('Exercise name').fill('Squat jumps');
+  await phone.page.keyboard.press('Enter');
+  assert.equal(await phone.page.locator('.suggestions button').count(), 0);
+  await phone.tap('Back');
+  await phone.card(1).getByText('Squat jumps').waitFor();
+  assert.deepEqual(phone.errors, []);
+});

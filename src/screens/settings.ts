@@ -3,7 +3,7 @@ import type { Data } from '../data/model';
 import { lastSession } from '../data/routine';
 import { ALERT } from '../platform/platform';
 import { ask } from '../ui/dialog';
-import { card, choices, h, link, pill, plain, text, toast } from '../ui/dom';
+import { card, choices, deleteButton, h, link, pill, plain, text, toast } from '../ui/dom';
 import { THEMES } from '../ui/themes';
 import type { Theme } from '../ui/themes';
 import { date, workouts } from '../ui/words';
@@ -170,12 +170,10 @@ export class SettingsScreen extends Screen {
   // ---- Danger zone ----
 
   private dangerZone(): HTMLElement {
-    const reset = link('Reset PesoLibre', () => this.confirmReset());
-    reset.classList.add('danger');
     const box = card(
       h('h3', {}, 'Danger zone'),
       text('Deletes your routine, history, PRs and settings from this device, and starts again like new.', 'note'),
-      reset,
+      deleteButton('Reset PesoLibre', () => this.confirmReset()),
     );
     box.classList.add('danger-zone');
     return box;
@@ -189,6 +187,7 @@ export class SettingsScreen extends Screen {
         `This deletes your routine, your settings and ${history.length > 0 ? `all ${workouts(history.length)}` : 'your PRs'}. ` +
         'Save a backup first if you may want them later. You can undo it on the next screen, until you choose a new start.',
       yes: 'Delete everything',
+      deletes: true,
       action: () => {
         if (!this.app.file.reset()) return toast("There isn't enough space to reset safely. Nothing changed.");
         this.reload('Everything was reset.');

@@ -15,6 +15,7 @@ outside `themes.ts`.
 
 - `src/data/` is everything that is saved or calculated, always in kg. It knows nothing about the page. `format.ts` is
   the file format, including the older versions of it. `muscle-guide.ts` says which muscles an exercise works, with sources.
+  `exercise-list.ts` has the names that are suggested, and `spelling.ts` reads short forms and typos.
 - `src/screens/` has a class for each screen, and the dialogs and parts they are made of. `src/app.ts` moves between them.
   A new user starts at `welcome.ts`, and the plan it offers is in `src/data/plans.ts`.
 - `src/ui/` has the buttons, cards, charts, dragging and themes the screens share. The looks are in `web/styles.css`.
