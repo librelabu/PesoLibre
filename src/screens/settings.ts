@@ -4,6 +4,7 @@ import type { Data } from '../data/model';
 import { lastSession } from '../data/routine';
 import { ALERT } from '../platform/platform';
 import { findIcon, iconPicture, ICONS } from '../ui/app-icon';
+import type { Icon } from '../ui/app-icon';
 import { ask } from '../ui/dialog';
 import { card, choices, deleteButton, h, link, pill, plain, text, toast } from '../ui/dom';
 import { THEMES } from '../ui/themes';
@@ -123,23 +124,18 @@ export class SettingsScreen extends Screen {
       h('h3', {}, 'App icon'),
       h(
         'div',
-        { class: 'grid four' },
-        ...ICONS.map((icon) =>
-          h(
-            'button',
-            {
-              class: 'app-icon',
-              type: 'button',
-              'aria-label': `${icon.name} icon`,
-              'aria-pressed': String(icon === chosen),
-              onclick: () => this.set({ icon: icon.id }),
-            },
-            h('img', { src: iconPicture(icon), alt: '' }),
-          ),
-        ),
+        { class: this.app.platform.roundIcons ? 'grid four round-icons' : 'grid four' },
+        ...ICONS.map((icon) => this.iconChoice(icon, icon === chosen)),
       ),
       text(this.app.platform.iconNote(), 'note'),
     );
+  }
+
+  private iconChoice(icon: Icon, chosen: boolean): HTMLElement {
+    const picture = h('img', { src: iconPicture(icon), alt: '' });
+    picture.style.borderColor = icon.ring;
+    const says = { 'aria-label': `${icon.name} icon`, 'aria-pressed': String(chosen) };
+    return h('button', { class: 'app-icon', type: 'button', ...says, onclick: () => this.set({ icon: icon.id }) }, picture);
   }
 
   // ---- Backup ----

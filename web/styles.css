@@ -1114,7 +1114,13 @@ input::placeholder {
   width: 100%;
   max-width: 76px;
   margin: 0 auto;
+  border: 2.5px solid;
   border-radius: 22%;
+}
+
+.round-icons .app-icon,
+.round-icons img {
+  border-radius: 50%;
 }
 
 /* Correcting a finished workout */

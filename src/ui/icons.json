@@ -1,10 +1,10 @@
 [
-  { "id": "green", "name": "Green", "back": "#176c55", "wave": "#125a47", "outline": "#0a2b23", "bar": "#fbf8ef", "plates": "#8fe0bf" },
-  { "id": "blue", "name": "Blue", "back": "#1f5fa8", "wave": "#194f8e", "outline": "#0b2342", "bar": "#fbf8ef", "plates": "#9fd0ff" },
-  { "id": "purple", "name": "Purple", "back": "#5f43a3", "wave": "#503789", "outline": "#20143f", "bar": "#fbf8ef", "plates": "#cdb5ff" },
-  { "id": "pink", "name": "Pink", "back": "#c2386f", "wave": "#a92d5e", "outline": "#430f25", "bar": "#fff7f9", "plates": "#ffc0d6" },
-  { "id": "orange", "name": "Orange", "back": "#c4532a", "wave": "#ab4520", "outline": "#421405", "bar": "#fbf8ef", "plates": "#ffcf9e" },
-  { "id": "yellow", "name": "Yellow", "back": "#e0a526", "wave": "#cc9118", "outline": "#3d2803", "bar": "#fffaf0", "plates": "#7a4a12" },
-  { "id": "black", "name": "Black", "back": "#1b1e20", "wave": "#0f1112", "outline": "#000000", "bar": "#fbf8ef", "plates": "#6fd3ab" },
-  { "id": "cream", "name": "Cream", "back": "#f5efe0", "wave": "#e8dfc9", "outline": "#0a2b23", "bar": "#ffffff", "plates": "#2f9a78" }
+  { "id": "green", "name": "Green", "back": "#176c55", "wave": "#125a47", "ring": "#0c4334", "outline": "#0a2b23", "bar": "#fbf8ef", "plates": "#8fe0bf" },
+  { "id": "blue", "name": "Blue", "back": "#1f5fa8", "wave": "#194f8e", "ring": "#123a69", "outline": "#0b2342", "bar": "#fbf8ef", "plates": "#9fd0ff" },
+  { "id": "purple", "name": "Purple", "back": "#5f43a3", "wave": "#503789", "ring": "#392568", "outline": "#20143f", "bar": "#fbf8ef", "plates": "#cdb5ff" },
+  { "id": "pink", "name": "Pink", "back": "#c2386f", "wave": "#a92d5e", "ring": "#7f1f45", "outline": "#430f25", "bar": "#fff7f9", "plates": "#ffc0d6" },
+  { "id": "orange", "name": "Orange", "back": "#c4532a", "wave": "#ab4520", "ring": "#7f3014", "outline": "#421405", "bar": "#fbf8ef", "plates": "#ffcf9e" },
+  { "id": "yellow", "name": "Yellow", "back": "#e0a526", "wave": "#cc9118", "ring": "#94650a", "outline": "#3d2803", "bar": "#fffaf0", "plates": "#7a4a12" },
+  { "id": "black", "name": "Black", "back": "#2b3033", "wave": "#202427", "ring": "#0a0b0c", "outline": "#000000", "bar": "#fbf8ef", "plates": "#6fd3ab" },
+  { "id": "cream", "name": "Cream", "back": "#f5efe0", "wave": "#e8dfc9", "ring": "#c3b48f", "outline": "#0a2b23", "bar": "#ffffff", "plates": "#2f9a78" }
 ]

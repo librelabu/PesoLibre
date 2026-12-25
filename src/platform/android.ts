@@ -95,6 +95,7 @@ export function androidPlatform(bridge: Bridge): Platform {
     feel: (strong) => bridge.feel(strong),
     phoneIsDark: () => bridge.isDark(),
     showTheme: ({ colors, dark }: Theme) => bridge.showTheme(colors.bg, colors.paper, dark),
+    roundIcons: true,
     showIcon: (id) => bridge.showIcon(id),
     iconNote: () =>
       'Your home screen changes after you leave the app. If the icon is gone from there, add it again from your list of apps.',

@@ -95,6 +95,7 @@ export function browserPlatform(): Platform {
     showTheme({ colors }: Theme) {
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', colors.bg);
     },
+    roundIcons: /Android/.test(navigator.userAgent),
     showIcon,
     iconNote,
     async exportFile(name, text) {

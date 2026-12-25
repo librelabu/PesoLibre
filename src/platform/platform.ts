@@ -39,6 +39,8 @@ export interface Platform {
   showTheme(theme: Theme): void;
   /** Changes the app's icon, as far as that is possible. */
   showIcon(id: string): void;
+  /** Whether home screens here usually cut icons into circles. */
+  readonly roundIcons: boolean;
   /** What the user should know about changing the icon here. */
   iconNote(): string;
   /** Lets the user keep a file where they want. False if it failed, null if they changed their mind. */

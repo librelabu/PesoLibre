@@ -3,7 +3,7 @@
 import picture from '../../scripts/icon.svg';
 import colors from './icons.json';
 
-type Icon = (typeof colors)[number];
+export type Icon = (typeof colors)[number];
 
 export const ICONS: Icon[] = colors;
 
