@@ -80,3 +80,29 @@ test('damaged data is kept aside', async (t) => {
   );
   assert.deepEqual(kept, ['{oops']);
 });
+
+test('the icon has other colors, each with its own files', async (t) => {
+  const phone = await open(t);
+  const links = () => phone.page.locator('link[rel=manifest], link[rel=apple-touch-icon], link[rel=icon]').evaluateAll((all) => all.map((l) => l.href));
+  const usual = await links();
+  assert.equal('icon' in (await phone.saved()), false);
+  await phone.tap('Settings');
+  const colors = await phone.page.locator('.app-icon').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')));
+  assert.equal(colors.length, 8);
+  for (const color of colors.slice(1)) {
+    await phone.tap(color);
+    const [manifest, ...icons] = await links();
+    const fetched = await phone.page.evaluate(async (address) => (await fetch(address)).json(), manifest);
+    const all = [...icons, ...fetched.icons.map((icon) => new URL(icon.src, manifest).href)];
+    for (const address of all) {
+      assert.match(address, new RegExp(`/icons/${color.split(' ')[0].toLowerCase()}-`));
+      assert.equal(await phone.page.evaluate(async (a) => (await fetch(a)).status, address), 200, address);
+    }
+  }
+  await phone.page.reload();
+  assert.match((await links())[0], /manifest-cream/);
+  await phone.tap('Settings', 'Green icon');
+  assert.deepEqual(await links(), usual);
+  assert.equal('icon' in (await phone.saved()), false);
+  assert.deepEqual(phone.errors, []);
+});

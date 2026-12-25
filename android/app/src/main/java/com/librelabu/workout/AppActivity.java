@@ -25,7 +25,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /** Shows the web app, whose files are inside this one, and picks files for it. */
-public final class MainActivity extends Activity {
+public final class AppActivity extends Activity {
     static final String PAGE = "file:///android_asset/index.html";
     static final int EXPORT = 1, IMPORT = 2;
     private static final int MAX_BYTES = 20_000_000;
@@ -33,6 +33,10 @@ public final class MainActivity extends Activity {
     private WebView web;
     /** The text to write once the user has picked where. */
     private String exporting;
+    /** The user is in another app to pick a file, and comes back with it. */
+    private boolean picking;
+    /** The icon to have once the user leaves, or null. */
+    private String icon;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -81,6 +85,13 @@ public final class MainActivity extends Activity {
         web.onResume();
     }
 
+    /** Some phones close an app when its icon changes, so that waits until the user has left. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (icon != null && !picking && !isChangingConfigurations()) AppIcon.show(this, icon);
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -109,6 +120,10 @@ public final class MainActivity extends Activity {
                 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
     }
 
+    void showIcon(String color) {
+        icon = color;
+    }
+
     void askForNotifications() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 0);
@@ -129,6 +144,7 @@ public final class MainActivity extends Activity {
     private void pick(Intent intent, int request) {
         try {
             startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), request);
+            picking = true;
         } catch (ActivityNotFoundException e) {
             answer(request, false);
         }
@@ -137,6 +153,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        picking = false;
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
         if (uri == null) answer(request, null);
         else if (request == EXPORT) answer(request, write(uri));

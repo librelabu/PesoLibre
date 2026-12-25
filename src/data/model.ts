@@ -76,6 +76,8 @@ export interface Data {
   /** Show weights in lb. */
   pounds: boolean;
   theme: string;
+  /** The color of the app's icon. */
+  icon: string;
   /** Tighter spacing, so more fits on screen. */
   compact: boolean;
   /** When the first set of the current workout was ticked, or 0. */

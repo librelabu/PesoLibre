@@ -37,6 +37,10 @@ export interface Platform {
   phoneIsDark(): boolean;
   /** Colours what is around the page. */
   showTheme(theme: Theme): void;
+  /** Changes the app's icon, as far as that is possible. */
+  showIcon(id: string): void;
+  /** What the user should know about changing the icon here. */
+  iconNote(): string;
   /** Lets the user keep a file where they want. False if it failed, null if they changed their mind. */
   exportFile(name: string, text: string): Promise<boolean | null>;
   /** The text of a file the user picks, or null if they didn't. */

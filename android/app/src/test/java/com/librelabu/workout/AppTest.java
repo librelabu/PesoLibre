@@ -10,6 +10,7 @@ import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Looper;
 import android.os.Vibrator;
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 
 import java.io.ByteArrayInputStream;
@@ -34,7 +36,8 @@ import java.nio.file.Files;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
 public class AppTest {
-    private final MainActivity app = Robolectric.buildActivity(MainActivity.class).setup().get();
+    private final ActivityController<AppActivity> controller = Robolectric.buildActivity(AppActivity.class).setup();
+    private final AppActivity app = controller.get();
     private final Bridge bridge = new Bridge(app);
     private final WebView web = (WebView) ((ViewGroup) app.findViewById(android.R.id.content)).getChildAt(0);
 
@@ -48,7 +51,7 @@ public class AppTest {
 
     @Test
     public void showsThePageAndNothingFromTheNetwork() throws Exception {
-        assertEquals(MainActivity.PAGE, shadowOf(web).getLastLoadedUrl());
+        assertEquals(AppActivity.PAGE, shadowOf(web).getLastLoadedUrl());
         assertTrue(app.getAssets().open("index.html").read() > 0);
         assertTrue(web.getSettings().getBlockNetworkLoads());
         assertFalse(web.getSettings().getAllowFileAccess());
@@ -151,5 +154,37 @@ public class AppTest {
         idle();
         assertEquals(0xfff6f4ee, app.getWindow().getStatusBarColor());
         assertEquals(1f, bridge.textSize(), 0);
+    }
+
+    /** The entries that a home screen shows. */
+    private String icons() {
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(app.getPackageName());
+        StringBuilder names = new StringBuilder();
+        for (ResolveInfo found : app.getPackageManager().queryIntentActivities(launcher, 0)) names.append(found.activityInfo.name);
+        return names.toString().replace("com.librelabu.workout.", "");
+    }
+
+    @Test
+    public void iconChangesOnceTheUserLeaves() {
+        assertEquals("the name from before there were colors", "MainActivity", icons());
+        bridge.showIcon("blue");
+        idle();
+        assertEquals("MainActivity", icons());
+        bridge.importFile();
+        idle();
+        controller.pause().stop();
+        assertEquals("not while picking a file", "MainActivity", icons());
+        controller.restart().start().resume();
+        answerPicker(null);
+        controller.pause().stop();
+        assertEquals("IconBlue", icons());
+        for (String color : new String[]{"purple", "pink", "orange", "yellow", "black", "cream"}) {
+            AppIcon.show(app, color);
+            assertEquals("icon" + color, icons().toLowerCase());
+        }
+        AppIcon.show(app, "plaid");
+        assertEquals("IconCream", icons());
+        AppIcon.show(app, "green");
+        assertEquals("MainActivity", icons());
     }
 }

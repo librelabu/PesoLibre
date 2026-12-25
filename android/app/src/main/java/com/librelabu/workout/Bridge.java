@@ -17,9 +17,9 @@ import java.nio.file.StandardCopyOption;
 
 /** What the page can ask of the phone. The other side of this is src/platform/android.ts. */
 final class Bridge {
-    private final MainActivity app;
+    private final AppActivity app;
 
-    Bridge(MainActivity app) {
+    Bridge(AppActivity app) {
         this.app = app;
     }
 
@@ -82,6 +82,11 @@ final class Bridge {
     @JavascriptInterface
     public void showTheme(String bg, String paper, boolean dark) {
         app.runOnUiThread(() -> app.showTheme(Color.parseColor(bg), Color.parseColor(paper), dark));
+    }
+
+    @JavascriptInterface
+    public void showIcon(String color) {
+        app.runOnUiThread(() -> app.showIcon(color));
     }
 
     // ---- Backup files ----

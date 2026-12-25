@@ -22,6 +22,8 @@ outside `themes.ts`.
 - `src/platform/` is what differs between a browser and the Android app: saving, backup files, vibration and the rest timer.
 - `web/` is copied as it is. `sw.js` makes it work offline.
 - `android/` is the wrapper. `Bridge.java` is the other side of `src/platform/android.ts`, and `Rest.java` is the alarm.
+- The app icon's colors are in `src/ui/icons.json`. After changing them, run `node scripts/icons.mjs`. A new color also needs
+  an entry in `AndroidManifest.xml` and `AppIcon.java`.
 
 ## Publishing
 

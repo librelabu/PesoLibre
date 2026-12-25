@@ -6,11 +6,13 @@ android {
         applicationId 'com.librelabu.workout'
         minSdk 26
         targetSdk 34
-        versionCode 19
-        versionName '2.6'
+        versionCode 20
+        versionName '2.7'
     }
     // The app itself. Run `npm run build` first.
     sourceSets.main.assets.srcDirs = ['../../dist']
+    // The browser's icons are of no use here.
+    androidResources.ignoreAssetsPattern = '!icons'
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11

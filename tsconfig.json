@@ -9,6 +9,7 @@
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "types": [],
     "noEmit": true
   },

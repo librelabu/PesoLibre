@@ -15,6 +15,7 @@ const options = {
   format: 'iife',
   target: ['es2020', 'safari15.4', 'chrome80'],
   minify: true,
+  loader: { '.svg': 'text' },
   legalComments: 'none',
 };
 
@@ -24,10 +25,23 @@ const list = (dir) =>
     return statSync(path).isDirectory() ? list(path) : [path];
   });
 
+/** The icons in other colors are only needed when the app is installed, which takes a connection anyway. */
+const optional = (path) => /icons[\\/]|manifest-\w+\.webmanifest$/.test(relative(dist, path));
+
+/** A manifest for each color of the icon. */
+function writeManifests() {
+  const usual = JSON.parse(readFileSync(join(root, 'web/manifest.webmanifest'), 'utf8'));
+  const colors = JSON.parse(readFileSync(join(root, 'src/ui/icons.json'), 'utf8'));
+  for (const { id, back } of colors.filter((c) => c.id !== 'green')) {
+    const icons = usual.icons.map((icon) => ({ ...icon, src: icon.src.replace('icon-', `icons/${id}-`) }));
+    writeFileSync(join(dist, `manifest-${id}.webmanifest`), JSON.stringify({ ...usual, background_color: back, icons }));
+  }
+}
+
 /** Lists every file for the service worker, with a version that changes whenever one of them does. */
 function finishServiceWorker() {
   const path = join(dist, 'sw.js');
-  const files = list(dist).filter((f) => f !== path && !f.endsWith('.txt')).sort();
+  const files = list(dist).filter((f) => f !== path && !f.endsWith('.txt') && !optional(f)).sort();
   const hash = createHash('sha256');
   for (const f of files) hash.update(relative(dist, f)).update(readFileSync(f));
   const names = files.map((f) => './' + relative(dist, f).split(sep).join('/')).map((f) => (f === './index.html' ? './' : f));
@@ -40,6 +54,7 @@ function finishServiceWorker() {
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);
 cpSync(join(root, 'web'), dist, { recursive: true });
+writeManifests();
 
 if (process.argv.includes('--serve')) {
   rmSync(join(dist, 'sw.js'));

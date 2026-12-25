@@ -2,6 +2,7 @@ import { read, write } from '../data/format';
 import type { Data } from '../data/model';
 import { lastSession } from '../data/routine';
 import { ALERT } from '../platform/platform';
+import { findIcon, iconPicture, ICONS } from '../ui/app-icon';
 import { ask } from '../ui/dialog';
 import { card, choices, deleteButton, h, link, pill, plain, text, toast } from '../ui/dom';
 import { THEMES } from '../ui/themes';
@@ -13,7 +14,7 @@ export class SettingsScreen extends Screen {
   draw(): Node[] {
     return [
       this.mainHeader('Settings'),
-      this.drawList(this.units(), this.alerts(), this.backup(), this.layout(), this.themes(), this.dangerZone()),
+      this.drawList(this.units(), this.alerts(), this.backup(), this.layout(), this.themes(), this.icons(), this.dangerZone()),
     ];
   }
 
@@ -106,6 +107,31 @@ export class SettingsScreen extends Screen {
     el.style.background = colors.paper;
     el.style.color = colors.ink;
     return el;
+  }
+
+  private icons(): HTMLElement {
+    const chosen = findIcon(this.data.icon);
+    return card(
+      h('h3', {}, 'App icon'),
+      h(
+        'div',
+        { class: 'grid four' },
+        ...ICONS.map((icon) =>
+          h(
+            'button',
+            {
+              class: 'app-icon',
+              type: 'button',
+              'aria-label': `${icon.name} icon`,
+              'aria-pressed': String(icon === chosen),
+              onclick: () => this.set({ icon: icon.id }),
+            },
+            h('img', { src: iconPicture(icon), alt: '' }),
+          ),
+        ),
+      ),
+      text(this.app.platform.iconNote(), 'note'),
+    );
   }
 
   // ---- Backup ----

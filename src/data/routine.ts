@@ -18,6 +18,7 @@ export function newData(): Data {
     day: 0,
     pounds: false,
     theme: 'system',
+    icon: 'green',
     compact: false,
     startedAt: 0,
     nextId: 1,

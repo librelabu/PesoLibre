@@ -117,7 +117,7 @@ public final class Rest extends BroadcastReceiver {
     }
 
     private static Notification.Builder builder(Context c, String channel) {
-        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open = new Intent(c, AppActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return new Notification.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_timer)
                 .setColor(c.getColor(R.color.brand))

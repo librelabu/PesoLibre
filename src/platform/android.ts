@@ -14,6 +14,7 @@ interface Bridge {
   /** The text size that is set on the phone, where 1 is the usual one. */
   textSize(): number;
   showTheme(bg: string, paper: string, dark: boolean): void;
+  showIcon(color: string): void;
   exportFile(name: string, text: string): void;
   importFile(): void;
   rest(): string;
@@ -94,6 +95,9 @@ export function androidPlatform(bridge: Bridge): Platform {
     feel: (strong) => bridge.feel(strong),
     phoneIsDark: () => bridge.isDark(),
     showTheme: ({ colors, dark }: Theme) => bridge.showTheme(colors.bg, colors.paper, dark),
+    showIcon: (id) => bridge.showIcon(id),
+    iconNote: () =>
+      'Your home screen changes after you leave the app. If the icon is gone from there, add it again from your list of apps.',
     exportFile(name, text) {
       return new Promise((resolve) => {
         exported = resolve;

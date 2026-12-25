@@ -67,6 +67,7 @@ function fakeAndroid(saved) {
     isDark: () => true,
     textSize: () => 1.3,
     showTheme: (bg, paper, dark) => calls.push(['theme', bg, paper, dark]),
+    showIcon: (color) => calls.push(['icon', color]),
     exportFile: (name, text) => (window.fake.backup = text),
     importFile: () => calls.push('import'),
     rest: () => JSON.stringify(rest),

@@ -1,15 +1,18 @@
-// Draws the icons in web/ from scripts/icon.svg. Needs Playwright: run it again only when the icon changes.
-import { readFileSync } from 'node:fs';
+// Draws the icons in web/ from scripts/icon.svg and src/ui/icons.json, and makes Android's from its green one. Needs Playwright: run it again only when the icon changes.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const icon = readFileSync(new URL('icon.svg', import.meta.url), 'utf8');
+const picture = readFileSync(new URL('icon.svg', import.meta.url), 'utf8');
+const colors = JSON.parse(readFileSync(new URL('../src/ui/icons.json', import.meta.url), 'utf8'));
+const res = fileURLToPath(new URL('../android/app/src/main/res/', import.meta.url));
 const web = fileURLToPath(new URL('../web/', import.meta.url));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 
 /** The picture is 108 units wide, of which Android and maskable icons only promise to show the middle. */
-async function draw(name, size, { visible, radius }) {
+async function draw(color, name, size, { visible, radius }) {
+  const icon = picture.replace(/\{(\w+)\}/g, (_, part) => color[part]);
   const full = (size * 108) / visible;
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<style>*{margin:0}div{width:${size}px;height:${size}px;overflow:hidden;border-radius:${radius * 100}%}
@@ -17,8 +20,31 @@ async function draw(name, size, { visible, radius }) {
   await page.screenshot({ path: web + name, omitBackground: true });
 }
 
-await draw('icon-192.png', 192, { visible: 76, radius: 0.22 });
-await draw('icon-512.png', 512, { visible: 76, radius: 0.22 });
-await draw('icon-maskable.png', 512, { visible: 90, radius: 0 });
-await draw('apple-touch-icon.png', 180, { visible: 76, radius: 0 });
+/** Android's icon in another color, from the files of the green one. */
+function android(color) {
+  const [green] = colors;
+  for (const name of ['icon_back', 'icon_front']) {
+    let xml = readFileSync(`${res}drawable/${name}.xml`, 'utf8');
+    xml = xml.replace(/#\w{6}/g, (old) => {
+      const part = Object.keys(green).find((p) => green[p] === old.toLowerCase());
+      return color[part].toUpperCase();
+    });
+    writeFileSync(`${res}drawable/${name}_${color.id}.xml`, xml);
+  }
+  const icon = readFileSync(`${res}mipmap-anydpi-v26/ic_launcher.xml`, 'utf8');
+  writeFileSync(
+    `${res}mipmap-anydpi-v26/ic_launcher_${color.id}.xml`,
+    icon.replace('icon_back', `icon_back_${color.id}`).replace('icon_front', `icon_front_${color.id}`),
+  );
+}
+
+for (const color of colors) {
+  const usual = color.id === 'green';
+  const start = usual ? 'icon-' : `icons/${color.id}-`;
+  await draw(color, `${start}192.png`, 192, { visible: 76, radius: 0.22 });
+  await draw(color, `${start}512.png`, 512, { visible: 76, radius: 0.22 });
+  await draw(color, `${start}maskable.png`, 512, { visible: 90, radius: 0 });
+  await draw(color, usual ? 'apple-touch-icon.png' : `${start}apple.png`, 180, { visible: 76, radius: 0 });
+  if (!usual) android(color);
+}
 await browser.close();

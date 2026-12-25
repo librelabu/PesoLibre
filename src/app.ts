@@ -15,6 +15,7 @@ import type { Screen } from './screens/screen';
 import { SettingsScreen } from './screens/settings';
 import { WelcomeScreen } from './screens/welcome';
 import { WorkoutScreen } from './screens/workout';
+import { findIcon } from './ui/app-icon';
 import { closeDialog } from './ui/dialog';
 import { h, icon, toast } from './ui/dom';
 import type { IconName } from './ui/dom';
@@ -90,6 +91,7 @@ export class App {
     const theme = findTheme(this.data.theme, this.platform.phoneIsDark());
     wearTheme(theme);
     this.platform.showTheme(theme);
+    this.platform.showIcon(findIcon(this.data.icon).id);
   }
 
   // ---- Moving between screens ----

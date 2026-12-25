@@ -14,10 +14,11 @@ const VERSION = 3;
 type Json = Record<string, unknown>;
 
 export function write(data: Data, indent?: number): string {
-  const { days, exercises, history, ...settings } = data;
+  const { days, exercises, history, icon, ...settings } = data;
   const file = {
     version: VERSION,
     ...settings,
+    ...(icon !== 'green' && { icon }),
     dayList: days,
     exercises: exercises.map(({ days: dayIds, prReps: prSets, chosenMuscles, timed, ...e }) => ({
       ...e,
@@ -44,6 +45,7 @@ export function read(text: string): Data {
     startedAt: number(o.startedAt),
     pounds: o.pounds === true,
     theme: typeof o.theme === 'string' ? o.theme : 'system',
+    icon: typeof o.icon === 'string' ? o.icon : 'green',
     compact: o.compact === true,
     exercises: files.map((e) => exercise(e, version)),
     history: list(o.history).map(session),

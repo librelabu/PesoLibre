@@ -1099,3 +1099,27 @@ input::placeholder {
 .workout .result span:first-child {
   color: var(--ui);
 }
+
+/* App icon */
+
+.grid.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.app-icon {
+  padding: 5px;
+  border: 3px solid transparent;
+  border-radius: 22px;
+}
+
+.app-icon[aria-pressed='true'] {
+  border-color: var(--ui);
+}
+
+.app-icon img {
+  display: block;
+  width: 100%;
+  max-width: 76px;
+  margin: 0 auto;
+  border-radius: 22%;
+}

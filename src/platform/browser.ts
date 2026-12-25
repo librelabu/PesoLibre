@@ -37,6 +37,31 @@ async function share(file: File): Promise<boolean | null> {
 
 const isApple = (): boolean => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
+/** The browser takes the icon from these links when the user adds the app to the home screen. */
+function showIcon(id: string): void {
+  const link = (rel: string, usual: string, colored: string): void => {
+    const href = id === 'green' ? usual : colored;
+    const el = document.querySelector(`link[rel="${rel}"]`);
+    if (el?.getAttribute('href') !== href) el?.setAttribute('href', href);
+  };
+  link('manifest', './manifest.webmanifest', `./manifest-${id}.webmanifest`);
+  link('apple-touch-icon', './apple-touch-icon.png', `./icons/${id}-apple.png`);
+  link('icon', './icon-192.png', `./icons/${id}-192.png`);
+}
+
+function iconNote(): string {
+  const installed = matchMedia('(display-mode: standalone)').matches;
+  if (!isApple()) {
+    return installed
+      ? 'Your browser may ask you to review an app update before the icon changes. It can take a day.'
+      : "This is the icon you get when you add PesoLibre to your home screen, from your browser's menu.";
+  }
+  return installed
+    ? "An iPhone can't change an icon that is already there. Save a backup, open PesoLibre in Safari, choose the color " +
+        'there and add it to your home screen. Import the backup in the new one before you delete this one.'
+    : 'Choose a color, then tap Share and Add to Home Screen. An icon you added before keeps its color.';
+}
+
 function pickFile(): Promise<string | null> {
   return new Promise((resolve) => {
     const input = h('input', { type: 'file', hidden: true });
@@ -70,6 +95,8 @@ export function browserPlatform(): Platform {
     showTheme({ colors }: Theme) {
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', colors.bg);
     },
+    showIcon,
+    iconNote,
     async exportFile(name, text) {
       const file = new File([text], name, { type: 'application/json' });
       if (isApple() && navigator.canShare?.({ files: [file] })) return share(file);
