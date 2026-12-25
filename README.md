@@ -1,0 +1,41 @@
+# PesoLibre
+
+A workout tracker for the web, iPhone and Android. It has no account, no server and no trackers: everything stays on
+the device. The app is a web app in TypeScript with no libraries, and the Android app is a small wrapper around it.
+
+## Working on it
+
+    npm install
+    npm start        # http://localhost:8000, builds again on every change
+    npm run build    # checks the types and writes the finished app to dist/
+    npm test         # needs a build, and once `npx playwright install chromium`
+
+Keep it easy to change: one class for each screen, short functions, no calculations in the screens and no colours
+outside `themes.ts`.
+
+- `src/data/` is everything that is saved or calculated, always in kg. It knows nothing about the page. `format.ts` is
+  the file format, including the older versions of it. `muscle-guide.ts` says which muscles an exercise works, with sources.
+- `src/screens/` has a class for each screen, and the dialogs and parts they are made of. `src/app.ts` moves between them.
+  A new user starts at `welcome.ts`, and the plan it offers is in `src/data/plans.ts`.
+- `src/ui/` has the buttons, cards, charts, dragging and themes the screens share. The looks are in `web/styles.css`.
+- `src/platform/` is what differs between a browser and the Android app: saving, backup files, vibration and the rest timer.
+- `web/` is copied as it is. `sw.js` makes it work offline.
+- `android/` is the wrapper. `Bridge.java` is the other side of `src/platform/android.ts`, and `Rest.java` is the alarm.
+
+## Publishing
+
+Web and iPhone: every push to `main` runs the tests and publishes the app to GitHub Pages. `dist/` also works on any other
+web host with HTTPS. On an iPhone, open it in Safari and choose Share, Add to Home
+Screen.
+
+Android: run `npm run build`, then open `android/` in Android Studio or use `android/tools/build.sh`, which needs no SDK.
+Sign with the same key as before and raise `versionCode` in `android/app/build.gradle`, or it won't install as an update.
+
+`tests/results-of-1.10.json.gz` holds results from the last version that was written in Java. `same-as-java.test.mjs`
+checks that the calculations still agree with it.
+
+Nunito is under the SIL Open Font License, see `web/fonts/OFL-1.1-Nunito.txt`.
+
+## Your data
+
+The app sends nothing anywhere: workouts are kept in the browser's storage, or in the app's own storage on Android.

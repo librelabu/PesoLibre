@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.librelabu.workout'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.librelabu.workout'
+        minSdk 26
+        targetSdk 34
+        versionCode 15
+        versionName '2.3'
+    }
+    // The app itself. Run `npm run build` first.
+    sourceSets.main.assets.srcDirs = ['../../dist']
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+android.testOptions.unitTests.includeAndroidResources = true
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
