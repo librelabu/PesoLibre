@@ -1,6 +1,6 @@
 import type { Exercise } from '../data/model';
 import { label, setEvery } from '../data/routine';
-import { checkRow, choices, h, heading, solid, text } from '../ui/dom';
+import { checkRow, choices, h, heading, saveBar, solid, text } from '../ui/dom';
 import { Screen } from './screen';
 
 /** Which exercises are part of every day. */
@@ -43,6 +43,7 @@ export class EveryDayScreen extends Screen {
         ),
         text('If you untick one, it stays on your days until you take it off each of them.', 'note below'),
       ),
+      saveBar('Save changes', () => this.back()),
     ];
   }
 

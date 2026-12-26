@@ -6,8 +6,8 @@ android {
         applicationId 'com.librelabu.workout'
         minSdk 26
         targetSdk 34
-        versionCode 23
-        versionName '2.8.2'
+        versionCode 24
+        versionName '2.9'
     }
     // The app itself. Run `npm run build` first.
     sourceSets.main.assets.srcDirs = ['../../dist']

@@ -1,9 +1,9 @@
-import { EXERCISES } from './exercise-list';
+import { EXERCISES, VARIANTS } from './exercise-list';
 import { guessMuscles } from './muscle-guide';
 import { allMuscles, MUSCLES } from './muscles';
 import { fit, spelledOut, TYPO } from './spelling';
 
-const MOST = 4;
+const MOST = 8;
 
 /** Exercises with a name like this, best first. */
 function byName(text: string): string[] {
@@ -20,20 +20,34 @@ function byName(text: string): string[] {
   return (clean.length > 0 ? clean : found).map((f) => f.name);
 }
 
+/** Puts "Kettlebell" before what fits the rest of "kettlebell hip thr". */
+function byVariant(text: string): string[] {
+  const variant = VARIANTS.find((v) => text.startsWith(`${v.toLowerCase()} `));
+  if (!variant) return [];
+  const rest = text.slice(variant.length).trim();
+  if (rest.length < 2) return [];
+  const plain = byName(rest).filter((name) => !VARIANTS.some((v) => name.toLowerCase().includes(v.toLowerCase())));
+  return [...plain, ...byVariant(rest)].map((name) => `${variant} ${name[0].toLowerCase()}${name.slice(1)}`);
+}
+
 /** Someone who types "glutes" gets exercises for them. */
 function byMuscle(text: string): string[] {
   const muscles = allMuscles.filter((m) => {
     const label = MUSCLES[m].toLowerCase();
     return label === text || label.split(' ').includes(text);
   });
-  return EXERCISES.filter((name) => muscles.some((m) => guessMuscles(name)[m] === 'MAIN'));
+  const mains = (name: string): number => Object.values(guessMuscles(name)).filter((role) => role === 'MAIN').length;
+  // The ones that are mostly for this muscle come first.
+  return EXERCISES.filter((name) => muscles.some((m) => guessMuscles(name)[m] === 'MAIN')).sort((a, b) => mains(a) - mains(b));
 }
 
 /** Exercises that the user may be typing the name of. Empty once it is one of them. */
 export function suggest(typed: string): string[] {
   const text = typed.trim().toLowerCase();
   if (text.length < 2 || EXERCISES.some((name) => name.toLowerCase() === text)) return [];
-  const found = [...new Set([...byMuscle(text), ...byName(text)])];
+  const listed = [...new Set([...byMuscle(text), ...byName(text)])];
+  const found = listed.length > 0 ? listed : byVariant(text);
+  if (found.some((name) => name.toLowerCase() === text)) return [];
   // A typo in the first letters of a word is too short to tell, so go by the words before it for now.
   const before = /^(.+)\s\S{1,3}$/.exec(text)?.[1];
   return (found.length === 0 && before ? byName(before) : found).slice(0, MOST);

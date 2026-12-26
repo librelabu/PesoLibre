@@ -93,13 +93,14 @@ export class HistoryScreen extends Screen {
   private confirmDelete(s: Session): void {
     ask({
       title: 'Delete this workout?',
-      body: `${date(s.time)}, ${dayName(this.data, s)}. Any PR set in it goes too. This can't be undone.`,
+      body: `${date(s.time)}, ${dayName(this.data, s)}. Any PR set in it goes too.`,
       yes: 'Delete',
       deletes: true,
-      action: () => {
-        this.data.history = this.data.history.filter((x) => x !== s);
-        this.changed();
-      },
+      action: () =>
+        this.app.undoable('Workout deleted.', () => {
+          this.data.history = this.data.history.filter((x) => x !== s);
+          this.app.refresh();
+        }),
     });
   }
 }

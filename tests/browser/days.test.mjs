@@ -74,10 +74,10 @@ test('a new day can get a new exercise right away', async (t) => {
   await phone.tap('Edit', 'Add day', 'Add new exercise');
   await phone.page.getByLabel('Exercise name').fill('Hip thrust');
   await phone.page.keyboard.press('Enter');
-  await phone.tap('Back');
-  await phone.sees('Edit day');
+  await phone.tap('Save exercise');
+  await phone.sees('New day');
   assert.equal(await phone.page.getByRole('checkbox', { name: 'Hip thrust' }).getAttribute('aria-checked'), 'true');
-  await phone.tap('Back', 'Done', /^Day 4\. Hip thrust/);
+  await phone.tap('Save day', 'Done', /^Day 4\. Hip thrust/);
   await phone.sees('Hip thrust');
   assert.deepEqual(phone.errors, []);
 });

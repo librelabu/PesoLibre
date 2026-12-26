@@ -4,7 +4,7 @@ import { deleteExercise, findExercise, label, moveExercise, NEW_NAME, setCount, 
 import { showSets, showWeight } from '../data/units';
 import { lineChart, onlyReps, resultLine } from '../ui/charts';
 import { ask } from '../ui/dialog';
-import { bar, card, choices, deleteButton, h, heading, iconButton, link, pill, resultRow, row, text, toast } from '../ui/dom';
+import { bar, card, choices, deleteButton, h, heading, iconButton, link, pill, resultRow, row, saveBar, text, toast } from '../ui/dom';
 import { countedIn, date, pr } from '../ui/words';
 import { exerciseName } from './exercise-name';
 import { PAGE } from './history';
@@ -51,6 +51,7 @@ export class ExerciseScreen extends Screen {
       return [
         this.header(e),
         this.drawList(card(...this.name(e, muscles), muscles.el), heading('Sets and days'), this.edit(e)),
+        saveBar('Save exercise', () => this.back()),
       ];
     }
     const past = [heading('Past workouts'), this.pastWorkouts(e)];
@@ -196,11 +197,11 @@ export class ExerciseScreen extends Screen {
       body: 'It leaves your routine. Finished workouts keep their record of it.',
       yes: 'Delete',
       deletes: true,
-      action: () => {
-        deleteExercise(this.data, e);
-        this.app.save();
-        this.back();
-      },
+      action: () =>
+        this.app.undoable(`${e.name} deleted.`, () => {
+          deleteExercise(this.data, e);
+          this.back();
+        }),
     });
   }
 }

@@ -143,11 +143,19 @@ export function numberField(says: string, value: string, mode: 'decimal' | 'nume
 
 let toastTimer = 0;
 
+/** A bar below the list with the way out. Everything is saved already, but this makes that clear. */
+export const saveBar = (label: string, action: Action): HTMLElement => h('footer', { class: 'save-bar' }, solid(label, action));
+
 /** A short message at the bottom that goes away by itself. */
-export function toast(message: string): void {
+export function toast(message: string, millis = 3000): void {
   const el = document.getElementById('toast') as HTMLElement;
   el.textContent = message;
+  // Above whatever is below the list, such as the tabs or the rest timer.
+  const list = document.querySelector('main');
+  if (list) document.body.style.setProperty('--below-list', `${window.innerHeight - list.getBoundingClientRect().bottom}px`);
   el.classList.add('shown');
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el.classList.remove('shown'), 3000);
+  toastTimer = window.setTimeout(hideToast, millis);
 }
+
+export const hideToast = (): void => document.getElementById('toast')?.classList.remove('shown');

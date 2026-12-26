@@ -4,7 +4,7 @@ import { addPastSet, correctReps, correctWeight, removeEntry, removePastSet } fr
 import { dayName, isTimed, MAX_SETS } from '../data/routine';
 import { parseWeight, showNumber, unit } from '../data/units';
 import { ask } from '../ui/dialog';
-import { deleteIcon, h, link, numberField, row, text, toast } from '../ui/dom';
+import { deleteIcon, h, link, numberField, row, saveBar, text, toast } from '../ui/dom';
 import { countedIn, date } from '../ui/words';
 import { Screen } from './screen';
 
@@ -40,6 +40,7 @@ export class PastWorkoutScreen extends Screen {
         text(`${date(session.time)}, ${dayName(this.data, session)}. Your PRs and charts follow what you change.`, 'hint'),
         ...session.entries.map((entry) => this.entryCard(session, entry)),
       ),
+      saveBar('Save changes', () => this.back()),
     ];
   }
 
@@ -101,10 +102,14 @@ export class PastWorkoutScreen extends Screen {
     if (session.entries.length === 1) return toast('This is its only exercise. Delete the workout in History instead.');
     ask({
       title: `Delete ${entry.name} from this workout?`,
-      body: "Your other workouts and your routine stay as they are. This can't be undone.",
+      body: 'Your other workouts and your routine stay as they are.',
       yes: 'Delete',
       deletes: true,
-      action: () => this.change(() => removeEntry(session, entry)),
+      action: () =>
+        this.app.undoable(`${entry.name} deleted from this workout.`, () => {
+          removeEntry(session, entry);
+          this.app.refresh();
+        }),
     });
   }
 }

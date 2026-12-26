@@ -32,7 +32,7 @@ function rule(name: RegExp, main: Muscle[], supporting: Muscle[] = []): Rule {
 /** The first one that matches counts, so the special ones come before the general ones. */
 const RULES: Rule[] = [
   // Muscles that aren't followed, so that they don't count as biceps.
-  rule(/wrist|forearm|\bneck\b/, []),
+  rule(/wrist|forearm|\bneck\b(?! press)/, []),
 
   // Just the muscle.
   rule(/^glutes?$/, ['GLUTES']),
@@ -45,54 +45,59 @@ const RULES: Rule[] = [
   rule(/burpee|devil'?s? press/, ['QUADS', 'CHEST'], ['GLUTES', 'SHOULDERS', 'TRICEPS', 'ABS']),
   rule(/thruster|wall ball|squat.*(to|and|&).*press/, ['QUADS', 'SHOULDERS'], ['GLUTES', 'TRICEPS']),
   rule(/clean.*(press|jerk)|snatch/, ['GLUTES', 'HAMSTRINGS', 'SHOULDERS'], ['QUADS', 'LOWER_BACK', 'BACK']),
-  rule(/turkish|get.?up/, ['SHOULDERS', 'ABS'], ['GLUTES', 'QUADS']),
+  rule(/turkish|get.?up|man ?maker/, ['SHOULDERS', 'ABS'], ['GLUTES', 'QUADS']),
   rule(/muscle.?up/, ['BACK', 'CHEST'], ['BICEPS', 'TRICEPS']),
 
   // Hips and legs.
-  rule(/abduct|clam.?shell|fire hydrant|(band|monster|lateral) walk/, ['GLUTES']),
+  rule(/abduct|clam.?shell|fire hydrant|glute med|(band|monster|lateral) walk/, ['GLUTES']),
   rule(/adduct|copenhagen/, ['ADDUCTORS']),
-  rule(/hip thrust|glute bridge|frog pump/, ['GLUTES'], ['HAMSTRINGS', 'LOWER_BACK']),
+  rule(/hip thrust|glute bridge|frog pump|glute drive/, ['GLUTES'], ['HAMSTRINGS', 'LOWER_BACK']),
   rule(/(hip|glute) press/, ['GLUTES'], ['HAMSTRINGS']),
   rule(/tricep.*kick ?back/, ['TRICEPS']),
   rule(/kick ?back|hip extension|donkey kick/, ['GLUTES'], ['HAMSTRINGS']),
   rule(/pull.?through|\bswings?\b/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK']),
   rule(/glute.?ham|\bghr\b/, ['HAMSTRINGS'], ['GLUTES']),
   rule(/romanian|\brdls?\b|stiff.?leg|straight.?leg.*dead ?lift|good ?morning/, ['HAMSTRINGS'], ['GLUTES', 'LOWER_BACK']),
-  rule(/dead ?lift|rack pull/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK', 'QUADS']),
+  rule(/dead ?lift|(rack|block) pull/, ['GLUTES', 'HAMSTRINGS'], ['LOWER_BACK', 'QUADS']),
+  rule(/high pull/, ['GLUTES', 'SHOULDERS'], ['HAMSTRINGS', 'BACK']),
+  rule(/tire flip/, ['GLUTES', 'QUADS'], ['HAMSTRINGS', 'LOWER_BACK', 'BACK']),
+  rule(/slam/, ['ABS'], ['BACK', 'SHOULDERS']),
   rule(/\bcleans?\b/, ['GLUTES', 'HAMSTRINGS'], ['QUADS', 'LOWER_BACK', 'BACK']),
   rule(/(hamstring|leg|nordic).*curl|curl femoral/, ['HAMSTRINGS']),
   rule(/(quad|leg|knee) extension|wall.?sit|sissy/, ['QUADS']),
   rule(/calf|calves/, ['CALVES']),
-  rule(/split squat|lunge|step.?up/, ['QUADS', 'GLUTES'], ['HAMSTRINGS']),
+  rule(/split squat|lunge|step.?(up|down)/, ['QUADS', 'GLUTES'], ['HAMSTRINGS']),
   rule(/leg press|squat|box jump|sled/, ['QUADS'], ['GLUTES']),
   rule(/back extension|hyper.?extension|reverse hyper|superman|bird.?dog/, ['LOWER_BACK'], ['GLUTES', 'HAMSTRINGS']),
 
   // Trunk.
-  rule(/farmer|suitcase|\bcarry\b|\bcarries\b/, ['ABS', 'LOWER_BACK'], ['BACK']),
+  rule(/farmer|suitcase|\bcarry\b|\bcarries\b|yoke/, ['ABS', 'LOWER_BACK'], ['BACK']),
   rule(
-    /plank|crunch|sit.?up|(leg|knee) (raise|tuck)|\babs?\b|russian twist|mountain climber|hollow|dead.?bug|pallof|wood.?chop|v.?up|toes.to.bar/,
+    /plank|crunch|sit.?up|(leg|knee) (raise|tuck|lift)|\babs?\b|russian twist|mountain climber|hollow|dead.?bug|pallof|wood.?chop|\bv.?up|toes.to.bar|toe touch|heel tap|(flutter|scissor) kick|side bend|ab (wheel|roller|machine)|\bl.?sit\b|dragon flag|vacuum|bear crawl|(cable|wood).?chop/,
     ['ABS'],
   ),
 
   // Shoulders. Before the chest, which would take "fly" and "press".
-  rule(/rear.?delt|reverse (pec|fly|flye)|face.?pull/, ['SHOULDERS'], ['BACK']),
+  rule(/rear.?delt|reverse (pec|fly|flye)|face.?pull|pull.?apart|trap raise/, ['SHOULDERS'], ['BACK']),
   rule(/upright row/, ['SHOULDERS'], ['BACK', 'BICEPS']),
-  rule(/(lateral|lat|side|front) raise|battle rope/, ['SHOULDERS']),
-  rule(/overhead.*tricep|(overhead|tricep|elbow).*extension/, ['TRICEPS']),
-  rule(/shoulder|overhead|military|\bohp\b|arnold|(push|\bz|seated) press|landmine press|hand.?stand|pike push/, ['SHOULDERS'], ['TRICEPS']),
+  rule(/(lateral|lat|side|front|\by) raise|battle rope|(external|internal) rotation/, ['SHOULDERS']),
+  rule(/overhead.*tricep|(overhead|tricep|elbow).*extension|french press|tate press|bench dip/, ['TRICEPS']),
+  rule(/shoulder|overhead|military|\bohp\b|arnold|(push|\bz|seated|kettlebell|cuban|bradford|behind the neck) press|landmine press|hand.?stand|pike push/, ['SHOULDERS'], ['TRICEPS']),
 
   // Back.
   rule(/shrug/, ['BACK']),
   rule(/straight.?arm/, ['BACK']),
+  rule(/diamond/, ['TRICEPS', 'CHEST'], ['SHOULDERS']),
+  rule(/scapular|dead.?hang|lat prayer/, ['BACK']),
   rule(/\brow|pull.?up|chin.?up|pull.?down/, ['BACK'], ['BICEPS']),
   rule(/pull.?over/, ['CHEST'], ['BACK']),
 
   // Arms and chest.
   rule(/tricep|(push|press).?down|\bjm press|skull|close.?grip.*(bench|press)/, ['TRICEPS']),
   rule(/curl|bicep/, ['BICEPS']),
-  rule(/\bfly|\bflye|pec.?deck|cross.?over/, ['CHEST'], ['SHOULDERS']),
+  rule(/\bfly|\bflye|butterfly|pec.?deck|cross.?over/, ['CHEST'], ['SHOULDERS']),
   rule(
-    /bench|chest|(push|press).?up|\bdips?\b|(incline|decline|floor|dumbbell|db|barbell|machine|smith).*press/,
+    /(hex|svend|larsen|spoto) press|bench|chest|(push|press).?up|\bdips?\b|(incline|decline|floor|dumbbell|db|barbell|machine|smith).*press/,
     ['CHEST'],
     ['TRICEPS', 'SHOULDERS'],
   ),

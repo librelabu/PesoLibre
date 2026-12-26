@@ -97,3 +97,13 @@ test('suggestions fit what was typed so far', () => {
   assert.ok(!suggest('abdu').some((name) => /adduct/i.test(name)));
   for (const typed of ['', 'h', 'mystery', 'my own thing']) assert.deepEqual(suggest(typed), []);
 });
+
+test('other names and variants of an exercise are suggested too', () => {
+  assert.equal(suggest('quad ext')[0], 'Quad extension');
+  assert.equal(suggest('barbell hip')[0], 'Barbell hip thrust');
+  assert.equal(suggest('tricep pushdown')[0], 'Triceps pushdown');
+  // Not in the list, but a known way to do a known exercise.
+  assert.ok(suggest('kettlebell hip thr').includes('Kettlebell hip thrust'));
+  assert.ok(suggest('banded glute br').includes('Banded glute bridge'));
+  assert.deepEqual(suggest('kettlebell hip thrust'), []);
+});

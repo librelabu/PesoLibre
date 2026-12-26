@@ -14,10 +14,12 @@ const VERSION = 3;
 type Json = Record<string, unknown>;
 
 export function write(data: Data, indent?: number): string {
-  const { days, exercises, history, icon, autoRest, reminders, remindAt, ...settings } = data;
+  const { days, exercises, history, layout, icon, autoRest, reminders, remindAt, ...settings } = data;
   const file = {
     version: VERSION,
     ...settings,
+    compact: layout !== 'comfortable',
+    ...(layout === 'dense' && { dense: true }),
     ...(icon !== 'green' && { icon }),
     ...(!autoRest && { autoRest }),
     ...(!reminders && { reminders }),
@@ -49,7 +51,7 @@ export function read(text: string): Data {
     pounds: o.pounds === true,
     theme: typeof o.theme === 'string' ? o.theme : 'system',
     icon: typeof o.icon === 'string' ? o.icon : 'green',
-    compact: o.compact === true,
+    layout: o.dense === true ? 'dense' : o.compact === true ? 'compact' : 'comfortable',
     autoRest: o.autoRest !== false,
     reminders: o.reminders !== false,
     remindAt: number(o.remindAt ?? 0),

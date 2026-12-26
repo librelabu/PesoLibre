@@ -2,10 +2,11 @@ import type { App } from '../app';
 import type { Data, Exercise } from '../data/model';
 import { doneCount, onDay, sum } from '../data/model';
 import { newBests } from '../data/records';
-import { anyDone, currentDay, dayName, finish, group, reorder } from '../data/routine';
+import { anyDone, currentDay, dayName, deleteExercise, finish, group, reorder } from '../data/routine';
 import { ask } from '../ui/dialog';
 import { bar, heading, link, setBar, solid, text, toast } from '../ui/dom';
 import { draggable } from '../ui/drag';
+import { slidable, slideButton } from '../ui/slide';
 import { date } from '../ui/words';
 import { ExerciseCard } from './exercise-card';
 import type { CardHost } from './exercise-card';
@@ -62,7 +63,7 @@ export class WorkoutScreen extends Screen {
       ...(empty ? [] : [this.logButton]),
       empty ? solid('Add exercise', add) : link('Add exercise', add),
       link('Edit day', () => this.app.openDay(day)),
-      ...(empty ? [] : [text('Hold and drag an exercise to move it.', 'note center')]),
+      ...(empty ? [] : [text('Hold and drag an exercise to move it. Slide it left to delete it.', 'note center')]),
     );
     this.rest.update();
     this.updateProgress();
@@ -88,7 +89,7 @@ export class WorkoutScreen extends Screen {
     if (exercises.length === 0) return [];
     const cards = exercises.map((e) => new ExerciseCard(this.host, e));
     this.cards.push(...cards);
-    const elements = cards.map((c) => c.el);
+    const elements = cards.map((c, i) => slidable(c.el, slideButton('Delete', () => this.remove(exercises[i]), true)));
     draggable(list, elements, {
       feel: (picked) => this.app.platform.feel(picked),
       moved: (from, to) => {
@@ -97,6 +98,14 @@ export class WorkoutScreen extends Screen {
       },
     });
     return [heading(name), ...elements];
+  }
+
+  private remove(e: Exercise): void {
+    const elsewhere = e.every || e.days.length > 1;
+    this.app.undoable(`${e.name} deleted${elsewhere ? ' from all your days' : ''}.`, () => {
+      deleteExercise(this.data, e);
+      this.app.refresh();
+    });
   }
 
   /** Draws a card again after a change, and closes the reps row if it was open on another one. */

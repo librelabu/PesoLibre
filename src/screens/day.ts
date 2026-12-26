@@ -1,6 +1,6 @@
 import type { Day, Exercise } from '../data/model';
 import { currentDay, duplicateDay, findDay, label, toggleDay } from '../data/routine';
-import { card, checkRow, choices, deleteButton, h, heading, link, nameField, plain, solid, text, toast } from '../ui/dom';
+import { card, checkRow, choices, deleteButton, h, heading, link, nameField, plain, saveBar, solid, text, toast } from '../ui/dom';
 import { confirmDeleteDay } from './delete-day';
 import { Screen } from './screen';
 
@@ -9,10 +9,12 @@ export class DayScreen extends Screen {
   readonly hasTabs = false;
   private id = 0;
   private from: Screen = this;
+  private isNew = false;
 
   /** Going back leads to the screen it was opened from. */
-  open(id: number, from: Screen): void {
+  open(id: number, from: Screen, isNew = false): void {
     this.id = id;
+    this.isNew = isNew;
     this.from = from;
     this.place = 0;
   }
@@ -26,7 +28,7 @@ export class DayScreen extends Screen {
     const day = findDay(this.data, this.id) ?? currentDay(this.data);
     const exercises = this.data.exercises.filter((e) => !e.every);
     return [
-      this.backHeader('Edit day'),
+      this.backHeader(this.isNew ? 'New day' : 'Edit day'),
       this.drawList(
         card(
           text('Name', 'note'),
@@ -50,6 +52,7 @@ export class DayScreen extends Screen {
           deleteButton('Delete day', () => confirmDeleteDay(this.app, day)),
         ),
       ),
+      saveBar(this.isNew ? 'Save day' : 'Save changes', () => this.back()),
     ];
   }
 

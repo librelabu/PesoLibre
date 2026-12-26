@@ -1,6 +1,6 @@
 import { AFTER_BACKUP, remindIn } from '../data/backup-reminder';
 import { read } from '../data/format';
-import type { Data } from '../data/model';
+import type { Data, Layout } from '../data/model';
 import { lastSession } from '../data/routine';
 import { ALERT } from '../platform/platform';
 import { findIcon, iconPicture, ICONS } from '../ui/app-icon';
@@ -76,12 +76,16 @@ export class SettingsScreen extends Screen {
   }
 
   private layout(): HTMLElement {
-    const { compact } = this.data;
+    const choice = (label: string, layout: Layout): HTMLElement =>
+      pill(label, this.data.layout === layout, () => this.set({ layout }));
     return card(
       h('h3', {}, 'Layout'),
-      choices(
-        pill('Comfortable', !compact, () => this.set({ compact: false })),
-        pill('Compact', compact, () => this.set({ compact: true })),
+      h(
+        'div',
+        { class: 'grid two' },
+        choice('Comfortable', 'comfortable'),
+        choice('Compact', 'compact'),
+        h('div', { class: 'wide' }, choice('Extra compact', 'dense')),
       ),
     );
   }

@@ -19,7 +19,7 @@ export function newData(): Data {
     pounds: false,
     theme: 'system',
     icon: 'green',
-    compact: false,
+    layout: 'comfortable',
     autoRest: true,
     reminders: true,
     remindAt: 0,

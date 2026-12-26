@@ -1,10 +1,11 @@
 import type { Day } from '../data/model';
-import { addDay, anyDone, dayName, group, lastSession, moveDay, nextDay } from '../data/routine';
+import { addDay, anyDone, dayName, duplicateDay, group, lastSession, moveDay, nextDay } from '../data/routine';
 import { deleteIcon, h, heading, icon, iconButton, link, openRow, text } from '../ui/dom';
 import { draggable } from '../ui/drag';
+import { slidable, slideButton } from '../ui/slide';
 import { ago } from '../ui/words';
 import { backupReminder } from './backup';
-import { confirmDeleteDay } from './delete-day';
+import { confirmDeleteDay, removeDay } from './delete-day';
 import { Screen } from './screen';
 
 /** The first screen: which day is it? Also where days are put in order. */
@@ -33,7 +34,9 @@ export class PickerScreen extends Screen {
 
   draw(): Node[] {
     const title = this.editing ? 'Edit your days' : 'Pick your day';
-    const cards = this.data.days.map((d) => this.dayCard(d));
+    const cards = this.data.days.map((d) =>
+      slidable(this.dayCard(d), slideButton('Duplicate', () => this.duplicate(d)), slideButton('Delete', () => removeDay(this.app, d), true)),
+    );
     const list = this.drawList(
       text(this.hint(), 'hint'),
       !this.editing && !anyDone(this.data) && backupReminder(this.app),
@@ -41,7 +44,7 @@ export class PickerScreen extends Screen {
       link('Add day', () => {
         const day = addDay(this.data);
         this.app.save();
-        this.app.openDay(day);
+        this.app.openDay(day, true);
       }),
       heading('Every day'),
       this.everyDayCard(),
@@ -54,7 +57,7 @@ export class PickerScreen extends Screen {
   }
 
   private hint(): string {
-    if (this.editing) return 'Tap a day to rename it, copy it or choose its exercises. Hold and drag to move it.';
+    if (this.editing) return 'Tap a day to rename it or choose its exercises. Hold and drag to move it. Slide it left to duplicate or delete it.';
     const last = lastSession(this.data);
     return last ? `Last time was ${dayName(this.data, last)}, ${ago(last.time)}.` : 'Ready when you are.';
   }
@@ -108,6 +111,13 @@ export class PickerScreen extends Screen {
         h('span', { class: 'tag' }, 'Edit'),
       ),
     );
+  }
+
+  private duplicate(day: Day): void {
+    this.app.undoable(`${day.name} duplicated.`, () => {
+      duplicateDay(this.data, day);
+      this.app.refresh();
+    });
   }
 
   private move(from: number, to: number): void {

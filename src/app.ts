@@ -1,4 +1,5 @@
 import { DataFile } from './data-file';
+import { read, write } from './data/format';
 import { UNKNOWN } from './data/model';
 import type { Data, Day, Exercise, Session } from './data/model';
 import type { Muscle } from './data/muscles';
@@ -18,6 +19,8 @@ import { WelcomeScreen } from './screens/welcome';
 import { WorkoutScreen } from './screens/workout';
 import { findIcon } from './ui/app-icon';
 import { closeDialog } from './ui/dialog';
+import { closeSlide } from './ui/slide';
+import { hideUndo, offerUndo } from './ui/undo';
 import { h, icon, toast } from './ui/dom';
 import type { IconName } from './ui/dom';
 import { findTheme, wearTheme } from './ui/themes';
@@ -71,11 +74,28 @@ export class App {
 
   /** Writes the data after a change. */
   save(): void {
+    hideUndo();
     if (!this.file.save()) toast("There's no space left to save this.");
+  }
+
+  /** Makes a change that the user can take back for a moment, until something else changes. */
+  undoable(message: string, change: () => void): void {
+    const before = write(this.data);
+    const from = this.screen;
+    change();
+    this.save();
+    offerUndo(message, () => {
+      this.file.data = read(before);
+      this.save();
+      if (this.screen === from) this.refresh();
+      else this.go(from);
+      toast('Undone.');
+    });
   }
 
   /** Starts again with the data as it was saved. */
   reload(): void {
+    hideUndo();
     this.file.reload();
     this.screen = this.data.startedAt !== 0 && this.screen === this.workout ? this.workout : this.topScreen();
     this.applySettings();
@@ -89,7 +109,8 @@ export class App {
 
   applySettings(): void {
     usePounds(this.data.pounds);
-    document.body.classList.toggle('compact', this.data.compact);
+    document.body.classList.toggle('compact', this.data.layout !== 'comfortable');
+    document.body.classList.toggle('dense', this.data.layout === 'dense');
     const theme = findTheme(this.data.theme, this.platform.phoneIsDark());
     wearTheme(theme);
     this.platform.showTheme(theme);
@@ -100,7 +121,10 @@ export class App {
 
   go(screen: Screen): void {
     // Opening another day or exercise from the same screen starts at its own place.
-    if (screen !== this.screen) this.screen.leave();
+    if (screen !== this.screen) {
+      this.screen.leave();
+      hideUndo();
+    }
     this.screen = screen;
     this.show();
   }
@@ -141,9 +165,9 @@ export class App {
     this.go(this.pastWorkout);
   }
 
-  openDay(day: Day): void {
+  openDay(day: Day, isNew = false): void {
     const inWorkout = this.screen === this.workout;
-    this.day.open(day.id, inWorkout ? this.workout : this.picker);
+    this.day.open(day.id, inWorkout ? this.workout : this.picker, isNew);
     this.picker.editing = !inWorkout;
     this.go(this.day);
   }
@@ -162,6 +186,7 @@ export class App {
 
   private show(): void {
     const { screen } = this;
+    closeSlide();
     this.root.replaceChildren(...screen.draw(), ...(screen.hasTabs ? [this.tabs()] : []));
     screen.shown();
     this.platform.screenChanged();

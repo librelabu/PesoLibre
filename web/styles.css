@@ -43,6 +43,20 @@ body.compact {
   --bar-pad: 3px;
 }
 
+body.dense {
+  --card-top: 4px;
+  --card-bottom: 6px;
+  --gap: 4px;
+  --row: 42px;
+  --row-pad: 2px;
+  --heading-top: 3px;
+  --heading-bottom: 2px;
+  --round: 34px;
+  --set: 34px;
+  --sets-top: 3px;
+  --bar-pad: 2px;
+}
+
 @font-face {
   font-family: Nunito;
   src: url(./fonts/nunito-400.woff2) format('woff2');
@@ -1005,7 +1019,7 @@ dialog h2 {
   position: fixed;
   z-index: 3;
   right: 16px;
-  bottom: calc(88px + env(safe-area-inset-bottom));
+  bottom: calc(var(--below-list, 76px) + 12px);
   left: 16px;
   width: fit-content;
   max-width: 420px;
@@ -1035,7 +1049,8 @@ input::placeholder {
 
 /* Joined to the field above it */
 .suggestions {
-  overflow: hidden;
+  max-height: 17rem;
+  overflow-y: auto;
   border-radius: 0 0 12px 12px;
   background: var(--selected);
 }
@@ -1136,4 +1151,127 @@ input::placeholder {
 
 h3.next {
   margin-top: 16px;
+}
+
+/* Sliding a card to the left shows the buttons behind it */
+
+/* Up and down still scrolls. */
+.slide,
+.slide button {
+  touch-action: pan-y;
+}
+
+.slide {
+  position: relative;
+  margin-bottom: var(--gap);
+  border-radius: 16px;
+}
+
+.slide > .card {
+  position: relative;
+  margin-bottom: 0;
+  transition: transform 180ms;
+}
+
+.slide > .card.sliding {
+  transition: none;
+}
+
+.behind {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding-left: 8px;
+  visibility: hidden;
+}
+
+.behind.shown {
+  visibility: visible;
+}
+
+.behind .solid {
+  min-width: 80px;
+  font-size: 0.9375rem;
+}
+
+/* Taking back a change */
+
+.undo {
+  position: fixed;
+  z-index: 4;
+  right: max(16px, calc(50% - 264px));
+  bottom: calc(var(--below-list) + 12px);
+  min-width: 84px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+}
+
+.can-undo #toast {
+  right: 112px;
+  margin-left: 0;
+}
+
+/* The way out of a page where things are changed */
+
+.save-bar {
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.save-bar .solid {
+  display: block;
+  width: 100%;
+}
+
+/* Extra compact */
+
+.dense .wordmark {
+  display: none;
+}
+
+.dense .title {
+  min-height: 42px;
+  padding-bottom: 2px;
+}
+
+.dense .name-and-weight .name {
+  font-size: 1.0625rem;
+}
+
+.dense .day {
+  padding: 5px 10px;
+}
+
+.dense .badge {
+  width: 34px;
+  height: 34px;
+  font-size: 1.125rem;
+}
+
+.dense .names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dense .rest {
+  padding: 2px 16px;
+}
+
+.dense .solid,
+.dense .pill {
+  min-height: 40px;
+}
+
+.dense .tab .icon {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide > .card {
+    transition: none;
+  }
 }
