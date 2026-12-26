@@ -1,9 +1,30 @@
 # PesoLibre
 
 A workout tracker for the web, iPhone and Android. It has no account, no server and no trackers: everything stays on
-the device. The app is a web app in TypeScript with no libraries, and the Android app is a small wrapper around it.
+the device.
+
+## Get the app
+
+**[Open PesoLibre in your browser](https://librelabu.github.io/PesoLibre/)** or
+**[download it for Android](https://github.com/librelabu/PesoLibre/raw/main/android/PesoLibre.apk)**.
+
+**iPhone:** open the link in Safari and choose Share, then Add to Home Screen. After that it also works offline. When a
+new version is ready, the app shows an Update button.
+
+**Android 8 or newer:**
+
+1. Download `PesoLibre.apk` with the link above and open it.
+2. If Android asks, allow your browser to install apps.
+3. Tap Install. It needs no Google Play.
+
+To update, download it again and install it over the old one. Your workouts stay. Don't uninstall the old one first,
+because that deletes them.
+
+The browser and the Android app each keep their own workouts. To move them, use the backup in Settings.
 
 ## Working on it
+
+It is a web app in TypeScript with no libraries, and the Android app is a small wrapper around it.
 
     npm install
     npm start        # http://localhost:8000, builds again on every change
@@ -28,11 +49,11 @@ outside `themes.ts`.
 ## Publishing
 
 Web and iPhone: every push to `main` runs the tests and publishes the app to GitHub Pages. `dist/` also works on any other
-web host with HTTPS. On an iPhone, open it in Safari and choose Share, Add to Home
-Screen.
+web host with HTTPS.
 
 Android: run `npm run build`, then open `android/` in Android Studio or use `android/tools/build.sh`, which needs no SDK.
 Sign with the same key as before and raise `versionCode` in `android/app/build.gradle`, or it won't install as an update.
+Then replace `android/PesoLibre.apk`, which is what the download link above gives.
 
 `tests/results-of-1.10.json.gz` holds results from the last version that was written in Java. `same-as-java.test.mjs`
 checks that the calculations still agree with it.
