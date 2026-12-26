@@ -36,7 +36,12 @@ export class PickerScreen extends Screen {
   draw(): Node[] {
     const title = this.editing ? 'Edit your days' : 'Pick your day';
     const cards = this.data.days.map((d) =>
-      slidable(this.dayCard(d), slideButton('Duplicate', () => this.duplicate(d)), slideButton('Delete', () => removeDay(this.app, d), true)),
+      slidable(
+        this.dayCard(d),
+        slideButton('Edit', () => this.app.openDay(d)),
+        slideButton('Duplicate', () => this.duplicate(d)),
+        slideButton('Delete', () => removeDay(this.app, d), true),
+      ),
     );
     const list = this.drawList(
       text(this.hint(), 'hint'),

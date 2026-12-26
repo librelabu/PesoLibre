@@ -45,6 +45,17 @@ test('a day slides left to duplicate or delete it, and both can be undone', asyn
   assert.deepEqual(phone.errors, []);
 });
 
+test('a day slides left to edit it', async (t) => {
+  const phone = await open(t);
+  await slide(phone, day(phone, 2), -120);
+  await day(phone, 2).getByRole('button', { name: 'Edit', exact: true }).click();
+  await phone.sees('Edit day');
+  assert.equal(await phone.page.getByRole('textbox').first().inputValue(), 'Day 2');
+  await phone.tap('Back');
+  await phone.sees('Pick your day');
+  assert.equal(await phone.page.locator('.behind.shown').count(), 0);
+});
+
 test('an open card closes with a tap, a slide back or another card', async (t) => {
   const phone = await open(t);
   const shown = () => phone.page.locator('.behind.shown').count();

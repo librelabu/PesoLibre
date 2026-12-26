@@ -170,9 +170,7 @@ export class App {
   }
 
   openDay(day: Day, isNew = false): void {
-    const inWorkout = this.screen === this.workout;
-    this.day.open(day.id, inWorkout ? this.workout : this.picker, isNew);
-    this.picker.editing = !inWorkout;
+    this.day.open(day.id, this.screen === this.workout ? this.workout : this.picker, isNew);
     this.go(this.day);
   }
 
