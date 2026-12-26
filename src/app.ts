@@ -68,6 +68,10 @@ export class App {
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && this.screen === this.workout) this.workout.resume();
     });
+    this.platform.updates?.onReady(() => {
+      // Not in the middle of a workout.
+      if (this.screen === this.picker || this.screen === this.settings) this.refresh();
+    });
     this.show();
     this.workout.askAboutForgotten();
   }

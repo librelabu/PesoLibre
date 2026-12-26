@@ -25,8 +25,19 @@ export interface Rest {
   reset(): void;
 }
 
+export interface Updates {
+  /** A new version is downloaded and can be installed. */
+  readonly ready: boolean;
+  onReady(tell: () => void): void;
+  /** Looks for a new version, and says if there is one. */
+  look(): Promise<boolean>;
+  install(): void;
+}
+
 export interface Platform {
   readonly rest: Rest;
+  /** Null where the app can't update itself. */
+  readonly updates: Updates | null;
   /** Reads what was saved under a name, or null. */
   load(name: string): string | null;
   /** False if there was no space. */

@@ -3,7 +3,7 @@
 import { h } from '../ui/dom';
 import type { Theme } from '../ui/themes';
 import { BrowserRest } from './browser-rest';
-import type { Platform } from './platform';
+import type { Platform, Updates } from './platform';
 
 const PREFIX = 'pesolibre-';
 
@@ -80,13 +80,14 @@ function pickFile(): Promise<string | null> {
   });
 }
 
-export function browserPlatform(): Platform {
+export function browserPlatform(updates: Updates | null): Platform {
   const dark = matchMedia('(prefers-color-scheme: dark)');
   let canGoBack: () => boolean = () => false;
   // Ask the browser not to clear the data when space runs low.
   void navigator.storage?.persist?.();
   return {
     rest: new BrowserRest(),
+    updates,
     load: (name) => localStorage.getItem(PREFIX + name),
     save,
     remove: (name) => localStorage.removeItem(PREFIX + name),

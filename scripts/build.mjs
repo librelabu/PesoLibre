@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const options = {
+  define: { APP_VERSION: JSON.stringify(version) },
   entryPoints: [join(root, 'src/main.ts')],
   outfile: join(dist, 'app.js'),
   bundle: true,

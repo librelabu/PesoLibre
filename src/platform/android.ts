@@ -89,6 +89,7 @@ export function androidPlatform(bridge: Bridge): Platform {
   let imported: (text: string | null) => void = () => {};
   return {
     rest: new AndroidRest(bridge),
+    updates: null,
     load: (name) => bridge.load(name),
     save: (name, text) => bridge.save(name, text),
     remove: (name) => bridge.remove(name),

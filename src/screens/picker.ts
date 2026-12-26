@@ -7,6 +7,7 @@ import { ago } from '../ui/words';
 import { backupReminder } from './backup';
 import { confirmDeleteDay, removeDay } from './delete-day';
 import { Screen } from './screen';
+import { updateReady } from './update';
 
 /** The first screen: which day is it? Also where days are put in order. */
 export class PickerScreen extends Screen {
@@ -39,6 +40,7 @@ export class PickerScreen extends Screen {
     );
     const list = this.drawList(
       text(this.hint(), 'hint'),
+      !this.editing && updateReady(this.app),
       !this.editing && !anyDone(this.data) && backupReminder(this.app),
       ...cards,
       link('Add day', () => {

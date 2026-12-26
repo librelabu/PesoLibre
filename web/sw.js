@@ -16,6 +16,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// The user chose to update now, and not the next time the app starts.
+self.addEventListener('message', (event) => {
+  if (event.data === 'install') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(

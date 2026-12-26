@@ -12,12 +12,13 @@ import type { Theme } from '../ui/themes';
 import { date, workouts } from '../ui/words';
 import { saveBackup } from './backup';
 import { Screen } from './screen';
+import { aboutVersion } from './update';
 
 export class SettingsScreen extends Screen {
   draw(): Node[] {
     return [
       this.mainHeader('Settings'),
-      this.drawList(this.units(), this.restTimer(), this.backup(), this.layout(), this.themes(), this.icons(), this.dangerZone()),
+      this.drawList(this.units(), this.restTimer(), this.backup(), this.layout(), this.themes(), this.icons(), aboutVersion(this.app), this.dangerZone()),
     ];
   }
 
